@@ -18,5 +18,9 @@ data/
 test-results/
 dist/
 build/
+printer-agent/**/obj/
+printer-agent/**/bin/
+*.user
+*.suo
 .idea/
 .vscode/

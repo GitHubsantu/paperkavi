@@ -1,0 +1,47 @@
+{% macro choose(line,exclude="") %}
+<label>Printer<select name="printer" required>
+  {% for id,device in devices.items() if supports(device,line) and id!=exclude %}
+  <option value="{{ id }}">{{ device.name }}{{ " · no paper" if id=="fake" else " · physical output" }}</option>
+  {% endfor %}
+</select></label>
+{% endmacro %}
+{% set job=jobs.get(line.id) %}
+{% if not job %}
+<form class="grid gap-3" method="post" action="/admin/queue/{{ order.id }}/{{ line.id }}">
+  {% include "_csrf.html" %}{{ choose(line) }}
+  <label><input type="checkbox" required name="confirm" value="yes">I checked the destination and print settings.</label>
+  <button class="button">Queue file {{ loop.index }}</button>
+</form>
+{% else %}
+<h2>{{ devices[job.printer_id].name }} · {{ job.state }}</h2>
+{% if job.printer_id=="fake" %}<p class="note">Simulation only. No physical output.</p>{% endif %}
+{% for attempt in attempts if attempt.job_id==job.id %}
+  <p class="note">Attempt {{ attempt.number }} · {{ attempt.result }}{% if attempt.reference and job.printer_id!='fake' %} · Spool ID {{ attempt.reference }}{% endif %}</p>
+{% endfor %}
+{% if job.state=="uncertain" %}
+  <p role="alert">The printer may already have received this file. Check the spooler and output before retrying. A retry may produce duplicates.</p>
+{% endif %}
+{% if job.state=="failed" %}<p role="alert">Check device capabilities, available disk space and the saved document before retrying.</p>{% endif %}
+{% if job.state in ["queued","failed","uncertain","cancelled","dispatched"] %}
+<form class="grid gap-2" method="post">
+  {% include "_csrf.html" %}
+  <label><input type="checkbox" required name="confirm" value="yes">I checked the device and any existing output.</label>
+  <div class="row">
+  {% for task,label,enabled in [
+    ("priority","Remove priority" if job.priority else "Prioritize",job.state=="queued"),
+    ("cancel","Cancel job",job.state in ["queued","failed"]),
+    ("retry","Retry job",job.state in ["failed","uncertain","cancelled"] and job.attempts<3),
+    ("ready","Confirm paper output",job.state in ["dispatched","uncertain"] and job.printer_id!="fake")] %}
+    {% if enabled %}<button class="link" formaction="/admin/jobs/{{ job.id }}/{{ task }}">{{ label }}</button>{% endif %}
+  {% endfor %}
+  </div>
+</form>
+{% if job.state in ["queued","failed"] and devices|length>1 %}
+<form class="grid gap-2" method="post" action="/admin/jobs/{{ job.id }}/reassign">
+  {% include "_csrf.html" %}{{ choose(line,job.printer_id) }}
+  <label><input type="checkbox" required name="confirm" value="yes">I checked the new destination.</label>
+  <button class="button">Change printer</button>
+</form>
+{% endif %}
+{% endif %}
+{% endif %}

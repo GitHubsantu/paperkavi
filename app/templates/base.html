@@ -17,7 +17,7 @@
     {% if owner %}
     <nav aria-label="Shop owner" class="flex gap-3 items-center">
       {% if shop %}
-      <a class="link" href="/admin">Orders</a><a class="link" href="/admin/settings">Settings</a>
+      <a class="link" href="/admin">Orders</a><a class="link" href="/admin/printers">Printers</a><a class="link" href="/admin/settings">Settings</a>
       <form method="post" action="/logout">{% include "_csrf.html" %}<button class="link">Sign out</button></form>
       {% else %}<strong>Owner</strong>{% endif %}
     </nav>{% endif %}

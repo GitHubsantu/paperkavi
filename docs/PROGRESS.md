@@ -12,4 +12,10 @@
 
 - Implemented separated owner and customer listeners, first-run setup, password recovery, services, rates, opening hours, upload and preview, price and confirmation, owner approval and audited downloads, walk-in and tracking.
 - npm run css and npm run bundle built local assets. npm audit and pip-audit reported no known vulnerabilities. Ruff lint and formatting passed. mypy and mypy --platform linux passed on 27 files. python -m pytest -q passed 24 tests locally. Chromium caught a form Origin issue fixed by sending only the origin in referrers. Retest passed including a 3-page PDF twice at 200 paise plus one colour image at 1000 paise, total 2200 paise. Verified manual UPI, cash walk-in, tracking, download and mobile rendering.
-- Local synthetic use only. No live payments, physical printing or public access. See KNOWN_ISSUES. Next implement Phase 2 and record the Phase 1 push SHA.
+- Local synthetic use only. No live payments, physical printing or public access. See KNOWN_ISSUES. Verified remote main at 79dba366c334328216a314c43507111a497a0762.
+
+Hosted Phase 1 Windows and Ubuntu jobs passed on run 50501475720.
+
+## 2 · Print queue · 2026-12-19
+
+Implemented range selection, duplex/N-up planning, per-side pricing, owner controls, simulation, durable jobs and attempts, bounded raster preparation and Windows GDI adapter. Windows x64 SDK 10.0.405 passed SHA-512 verification. Release build passed with zero errors and warnings. dotnet run --no-build --project printer-agent/tests -c Release passed all eight checks. dotnet format whitespace verified both projects. Ruff, mypy on Windows and with --platform linux passed. python -m pytest -q passed 47 tests, including authenticated pipe ping, a rejected submit without dispatch mode, queue restart and lost acknowledgement. No device accessed or job sent to a real printer. Hardware qualification remains pending. Next gate is Phase 3.

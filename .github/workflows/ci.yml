@@ -21,6 +21,12 @@ jobs:
       - run: uv run --frozen ruff check app tests migrations scripts
       - run: uv run --frozen ruff format --check app tests migrations scripts
       - run: uv run --frozen mypy
+      - uses: actions/setup-dotnet@v5
+        if: runner.os == 'Windows'
+        with:
+          dotnet-version: '10.0.405'
+      - run: dotnet run --project printer-agent/tests -c Release
+        if: runner.os == 'Windows'
       - run: uv run --frozen pytest -q
       - uses: actions/setup-node@v5
         with:

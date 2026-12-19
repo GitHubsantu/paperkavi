@@ -82,9 +82,21 @@ class Line(Base):
     pages: Mapped[int]
     rate: Mapped[int]
 
+    selection: Mapped[str] = mapped_column(default="all", server_default="all")
+    nup: Mapped[int] = mapped_column(default=1, server_default="1")
+    duplex: Mapped[str] = mapped_column(default="single", server_default="single")
+
+    @property
+    def sides(self) -> int:
+        return (self.pages + self.nup - 1) // self.nup
+
+    @property
+    def sheets(self) -> int:
+        return self.copies * (self.sides if self.duplex == "single" else (self.sides + 1) // 2)
+
     @property
     def subtotal(self) -> int:
-        return self.copies * self.pages * self.rate
+        return self.copies * self.sides * self.rate
 
 
 class Order(Base):
@@ -109,3 +121,44 @@ class Audit(Base):
     action: Mapped[str]
     subject: Mapped[str]
     at: Mapped[int]
+
+
+class Printer(Base):
+    __tablename__ = "printers"
+    id: Mapped[str] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    colour: Mapped[bool]
+    duplex: Mapped[bool]
+    a4: Mapped[bool]
+    available: Mapped[bool]
+    capabilities: Mapped[str]
+
+
+class PrintJob(Base):
+    __tablename__ = "print_jobs"
+    __table_args__ = (
+        CheckConstraint(
+            "state in ('queued','preparing','dispatching','dispatched','failed','cancelled','uncertain','ready','simulated')",
+            name="valid_print_state",
+        ),
+    )
+    id: Mapped[str] = mapped_column(primary_key=True)
+    line_id: Mapped[int] = mapped_column(ForeignKey("quote_lines.id"), unique=True)
+    printer_id: Mapped[str] = mapped_column(ForeignKey("printers.id"))
+    state: Mapped[str] = mapped_column(index=True)
+    priority: Mapped[int] = mapped_column(default=0)
+    created: Mapped[int]
+    lease: Mapped[int] = mapped_column(default=0)
+    attempts: Mapped[int] = mapped_column(default=0)
+    manifest: Mapped[str] = mapped_column(default="")
+
+
+class Attempt(Base):
+    __tablename__ = "print_attempts"
+    __table_args__ = (UniqueConstraint("job_id", "number"),)
+    id: Mapped[str] = mapped_column(primary_key=True)
+    job_id: Mapped[str] = mapped_column(ForeignKey("print_jobs.id"), index=True)
+    number: Mapped[int]
+    started: Mapped[int]
+    result: Mapped[str]
+    reference: Mapped[str] = mapped_column(default="")

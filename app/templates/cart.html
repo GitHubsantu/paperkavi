@@ -15,8 +15,8 @@
     <button class="button" x-bind:disabled="busy" x-text="label" aria-live="polite">Add files</button>
   </form>
   {% if items %}
-  <h2>A4 · Single-sided</h2>
-  <p class="note">First-page previews. Every page in each file will be included.</p>
+  <h2>A4 · Fit to page</h2>
+  <p class="note">First-page previews. Choose pages and layout for each file. Copies start on fresh sheets.</p>
   {% for item in items %}
   <article class="card">
     <div class="flex gap-4 items-center">
@@ -31,6 +31,12 @@
       {% for key,service in rates.items() %}<option value="{{ key }}">{{ labels[key] }} · {{ service.rate|money }}/side</option>{% endfor %}
       </select></label>
       <label>Copies<input form="price" required name="copies_{{ item.id }}" type="number" min="1" max="100" value="1"></label>
+    </div>
+    <label>Pages<input form="price" name="range_{{ item.id }}" value="all" maxlength="800" aria-describedby="range-{{ item.id }}"></label>
+    <p class="note" id="range-{{ item.id }}">Use all, odd, even or a range such as 1-3,5.</p>
+    <div class="pair">
+      <label>Pages per side<select form="price" name="nup_{{ item.id }}">{% for n in [1,2,4,6,9,16] %}<option>{{ n }}</option>{% endfor %}</select></label>
+      <label>Sides<select form="price" name="duplex_{{ item.id }}"><option value="single">Single-sided</option><option value="long">Duplex, long edge</option><option value="short">Duplex, short edge</option></select></label>
     </div>
   </article>
   {% endfor %}

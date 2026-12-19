@@ -1,6 +1,6 @@
 # PaperKavi
 
-**Smart Print. Simple Life.** A local-first application for small print shops in India. The Windows shop PC will hold documents, orders and the print queue. Phase 1 supports local owner setup, guest and walk-in orders, PDF and image previews, A4 single-sided pricing, approval, manual cash or UPI confirmation and private tracking. Use synthetic files only. No printer dispatch, payment provider or public ingress yet.
+**Smart Print. Simple Life.** A local-first application for small print shops in India. The Windows shop PC will hold documents, orders and the print queue. The local application supports local owner setup, guest and walk-in orders, PDF and image previews, A4 page selection, duplex and N-up pricing, approval, manual cash or UPI confirmation and private tracking. Use synthetic files only. [Printing](docs/PRINTING.md) includes a persistent simulation queue and a Windows adapter awaiting physical qualification. No live payment provider or public ingress yet.
 
 ![Customer storefront](docs/screenshots/store.png) ![Quote review](docs/screenshots/review.png)
 
@@ -20,6 +20,6 @@ FastAPI serves Jinja templates and prebuilt Tailwind CSS. SQLAlchemy uses SQLite
 
 ## Verify and develop
 
-Run `uv run playwright install chromium --only-shell` then `uv run pytest -q`. [Testing](docs/TESTING.md) covers Ruff, mypy and optional asset rebuilding with Node 24 and npm. No printer, payment provider or public domain required.
+Run `uv run playwright install chromium --only-shell` then `uv run pytest -q`. [Testing](docs/TESTING.md) covers Ruff, mypy and optional asset rebuilding with Node 24 and npm. No printer, payment provider or public domain required. After approval and manual confirmation, queue a file to Simulated printer and run `uv run python -m app.printing.worker simulate --once`. The optional Windows adapter uses .NET 10.
 
 See [documentation](docs/README.md), [architecture](docs/ARCHITECTURE.md), [Windows operation](docs/DEPLOYMENT.md), [planned Cloudflare setup](docs/CLOUDFLARE.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [progress](docs/PROGRESS.md). Report non-sensitive issues through GitHub and vulnerabilities [privately](SECURITY.md). No open-source licence has been granted. This is development software.

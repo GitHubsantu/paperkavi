@@ -17,7 +17,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 
 from app.core.config import Settings
 from app.db.engine import ready
-from app.db.models import Order, Quote, Revision, Shop
+from app.db.models import Line, Order, PrintJob, Quote, Revision, Shop
 from app.services import orders, shop, storage
 from app.services.shop import Problem
 
@@ -271,6 +271,15 @@ def mount_portal(
                     request,
                     "detail",
                     order=order,
+                    collected_ready=all(
+                        state == "ready"
+                        for state in db.scalars(
+                            select(PrintJob.state)
+                            .select_from(Line)
+                            .outerjoin(PrintJob, PrintJob.line_id == Line.id)
+                            .where(Line.quote_id == order.quote_id)
+                        )
+                    ),
                     quote=db.get(Quote, order.quote_id),
                     lines=orders.lines_for(db, order.quote_id),
                     shop=db.get(Shop, 1),

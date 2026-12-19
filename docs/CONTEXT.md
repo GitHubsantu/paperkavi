@@ -4,4 +4,4 @@ PaperKavi is a local-first Windows print-shop application. GitHubsantu/paperkavi
 
 Check git status --short --branch, git log -3 --oneline and git remote -v. Run uv sync --locked, uv run playwright install chromium --only-shell, uv run pytest -q and follow TESTING. Local boot uses uv run alembic upgrade head then uv run python -m app. The workspace may use .tools/bin/uv.exe and .venv/Scripts/python.exe on Windows.
 
-Next implement Phase 2. Start with deterministic page selection, per-copy sheets, capabilities and option validation. Then add immutable print artifacts, lease and attempt journal, fake adapter tests, and the authenticated C# Windows adapter. See PRINTING, API and DATABASE. Keep real dispatch off.
+Phase 2 uses migration 0003, app/printing and printer-agent. Run dotnet run --project printer-agent/tests -c Release to build the Windows agent and run checks. Use uv run python -m app.printing.worker simulate --once for queued simulations. Next implement Phase 3 non-destructive editing and isolated conversion. Preserve quoted revisions and invalidate stale carts. See PRINTING, API and DATABASE. Keep real dispatch off.

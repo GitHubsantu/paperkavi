@@ -31,9 +31,11 @@ Use HTML GET and form POST with redirects for ordinary browser actions. Require 
 |Owner, authenticated|POST /admin/orders/{order}/approve, POST /admin/orders/{order}/confirm-payment|audited state transition|
 |Owner, authenticated|GET /admin/download/{revision}|audited attachment|
 |Owner, authenticated|GET /admin/walk-in, POST /admin/settings|validated form → updated view|
-|Planned Owner, authorized|GET /admin/printers, GET /admin/reports, POST /admin/jobs/{job}/retry, POST /admin/orders/{order}/replace|capabilities, summaries, controlled retry, new revision|
+|Planned Owner, authorized|GET /admin/reports, POST /admin/orders/{order}/replace|summaries and new revision|
 |Planned Edge, signed|POST /api/v1/webhooks/{provider}|raw signed event → durable acknowledgement|
-|Planned Agent, authenticated IPC only|ListPrinters, Submit, Query, Cancel|typed manifest or attempt ID → capabilities or spool observation|
+|Agent, authenticated IPC only|ping, list, submit|health, capabilities or spool job ID|
+
+Phase 2 owner routes use the same local authorization and CSRF policy. GET /admin/printers lists devices and recent jobs. POST /admin/queue/{order}/{line_id} requires printer and confirm=yes. POST /admin/jobs/{job}/{task} supports cancel, retry, priority, reassign or ready with confirm=yes. Reassign also requires printer. No HTTP endpoint directly invokes the adapter. Per-file quote fields range_{revision}, nup_{revision} and duplex_{revision} default to all, 1 and single. Allowed duplex values are single, long and short.
 
 Phase 1 uses an owner listener on localhost port 8001 and a customer listener on 127.0.0.1 port 8000. The owner uses the same upload, preview, quote and checkout paths on the private listener for walk-ins. Both accept POST /remove to discard one draft. GET /admin/settings and POST /admin/settings manage combined rates, hours and payment preferences. GET /admin/preview/{revision} is owner-only. Payment confirmation is manual. All writes require same-origin and a session-bound form token. First setup also requires a private local code.
 

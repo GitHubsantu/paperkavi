@@ -43,3 +43,5 @@ erDiagram
 ```
 
 Plan unique session digests, quote consumption, provider event IDs and job keys. UTC instants, local display. Index state and expiry. Keep nonnegative integer paise, explicit signed adjustments and immutable snapshots. Apply foreign keys and transactionally check ownership, revision, expiry and price at checkout. Use Alembic batch operations for SQLite changes. Review generated SQL and test empty, upgrade and downgrade paths on disposable data. Never edit an applied revision.
+
+Revision 0003 adds selection, nup and duplex to quote_lines. Pages counts selected logical pages. The line subtotal is rate times copies times occupied sides per copy. Printers stores capability snapshots and a seeded fake device. Print_jobs has a unique line foreign key, printer reference, constrained state, priority, lease, attempt count and immutable artifact manifest. Print_attempts uses unique (job_id, number), a random attempt key, result and spool reference. See adr/0002-print-attempts.md.

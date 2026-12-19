@@ -10,7 +10,7 @@
 {% block content %}
 <section class="stack" id="status" hx-history="false" aria-live="polite">
   <div><p class="eyebrow">{{ shop.name }} · Pickup code</p><h1>{{ order.pickup }}</h1></div>
-  <h2>{{ "Approved for printing" if order.approved else "Awaiting shop approval" }}</h2>
+  <h2>{{ "Ready for pickup" if collected_ready else "Approved for printing" if order.approved else "Awaiting shop approval" }}</h2>
   <p>{{ "Manually confirmed" if order.confirmed else "Unpaid" }} · {{ order.method|upper }} at the counter</p>
   {% if not owner %}
   <p>{{ shop.instructions }}</p>

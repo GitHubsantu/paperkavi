@@ -11,9 +11,9 @@ flowchart LR
   Customer --> DB[(Local SQLite WAL)]
   Admin --> DB
   Customer --> Files[Private local storage]
-  DB -. leases .-> Jobs[Bounded worker]
-  Jobs -.-> Files
-  Jobs -. authenticated local IPC .-> Agent[Windows agent]
+  DB -- leases --> Jobs[Bounded worker]
+  Jobs --> Files
+  Jobs -- authenticated local IPC --> Agent[Windows agent]
   Agent -.-> Spooler
 ```
 

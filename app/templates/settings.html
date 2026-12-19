@@ -24,7 +24,7 @@
     <label><input type="checkbox" name="closed" {% if not shop or shop.closed %}checked{% endif %}> Pause customer orders</label>
   </section>
   <section class="card">
-    <h2>A4 single-sided printing</h2>
+    <h2>A4 printing</h2>
     <p class="note">Set paise per printed side. 100 paise equals ₹1. Changes invalidate open quotes.</p>
     {% for key,label in labels.items() %}
     <div class="pair items-end">

@@ -5,9 +5,9 @@ A checkpoint requires working code, passing applicable tests, accurate docs, sta
 |Phase|State|Exit evidence|
 |---|---|---|
 |0 Foundation|Verified and pushed|Startup, empty migration and health, CI definition, responsive status and rendered brand|
-|1 Orders|Local checks passed|Owner setup/auth, services and rates, private uploads and preview, quotes, order/approval/tracking, walk-in and manual payments. Browser and abuse tests|
-|2 Print queue|Next|C# build, fake capability and lifecycle tests, sheet/copy accounting, crash, lease and duplicate tests. Separate device checklist|
-|3 Editing|Planned|Immutable versions, conversion isolation, crop, page operations, scan, OCR and ID fixtures|
+|1 Orders|Verified and pushed|Owner setup/auth, services and rates, private uploads and preview, quotes, order/approval/tracking, walk-in and manual payments. Browser and abuse tests|
+|2 Print queue|Local checks passed, hardware pending|C# build, fake capability and lifecycle tests, sheet/copy accounting, crash, lease and duplicate tests. Separate device checklist|
+|3 Editing|Next|Immutable versions, conversion isolation, crop, page operations, scan, OCR and ID fixtures|
 |4 Photo|Planned|Physical layout and manual fallback, consented local models with provenance and CPU tests|
 |5 Payments|Planned|Mock and sandbox signatures, mismatch, replay, delayed events, refunds and crash recovery|
 |6 Edge|Planned|Worker tests, ingress isolation, offline and recovery simulation, Windows startup instructions|

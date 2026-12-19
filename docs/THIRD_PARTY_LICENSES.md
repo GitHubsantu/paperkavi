@@ -17,3 +17,5 @@ Review locked transitive packages including certifi MPL-2.0, greenlet MIT and PS
 Pillow is now a runtime dependency. Installed metadata lists pypdf BSD-3-Clause, python-multipart Apache-2.0 and argon2-cffi MIT. pypdfium2 5.15.2 declares BSD-3-Clause, Apache-2.0 and dependency licences. PDFium is installed from its wheel for development. Include its full LICENSES and BUILD_LICENSES and complete binary redistribution review before packaging. No PDF binary in source control.
 
 Local JavaScript under app/static/js/vendor includes HTMX 2.0.11 (0BSD), Alpine CSP 3.17.6 and Vue reactivity (MIT). Notices accompany the files. npm run bundle refreshes the JS from pinned packages. On Alpine upgrades obtain the matching upstream LICENSE.md and verify all notices.
+
+The Windows adapter targets .NET 10 Windows Desktop, built with Microsoft SDK 10.0.405 and no external NuGet packages. Use a separately installed runtime. Check the Microsoft distribution terms and applicable notices before bundling any runtime or native binary.

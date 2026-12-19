@@ -10,7 +10,7 @@
     <a class="button mt-6" href="/order">Start a print order</a>
   </div>
   <div class="card bg-white">
-    <h2>Single-sided printing</h2>
+    <h2>Rates per printed side</h2>
     {% for key,service in rates.items() %}
     <div class="row border-b border-slate-200 pb-4">{{ labels[key] }}<strong>{{ service.rate|money }} / side</strong></div>
     {% endfor %}

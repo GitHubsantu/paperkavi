@@ -9,8 +9,9 @@ from sqlalchemy.orm import Session
 from starlette.datastructures import FormData
 
 from app.core.config import Settings
-from app.db.models import Login, Order, Quote, Revision, Shop
+from app.db.models import Attempt, Line, Login, Order, Printer, PrintJob, Quote, Revision, Shop
 from app.portal import fields, go
+from app.printing import queue
 from app.services import orders, shop, storage
 from app.services.shop import Problem
 
@@ -134,6 +135,45 @@ def mount_admin(
                 more=len(rows) > 25,
             )
 
+    @app.get("/admin/printers")
+    def printers(request: Request) -> Response:
+        with Session(engine) as db:
+            shop.require(db, holder(request), True)
+            jobs = db.execute(
+                select(PrintJob, Order)
+                .join(Line, Line.id == PrintJob.line_id)
+                .join(Order, Order.quote_id == Line.quote_id)
+                .order_by(PrintJob.created.desc())
+                .limit(100)
+            ).all()
+            return view(
+                request,
+                "printers",
+                shop=db.get(Shop, 1),
+                printers=list(db.scalars(select(Printer))),
+                jobs=jobs,
+            )
+
+    @app.post("/admin/queue/{key}/{line_id}")
+    def enqueue(request: Request, key: str, line_id: int, form: Form) -> Response:
+        data = fields(form)
+        if data.get("confirm") != "yes":
+            raise Problem("Confirm the printer selection.", 422)
+        with Session(write) as db, db.begin():
+            shop.require(db, holder(request), True)
+            queue.enqueue(db, key, line_id, data.get("printer", ""))
+        return go("/admin/orders/" + key)
+
+    @app.post("/admin/jobs/{key}/{task}")
+    def control(request: Request, key: str, task: str, form: Form) -> Response:
+        data = fields(form)
+        if data.get("confirm") != "yes":
+            raise Problem("Confirm the job action.", 422)
+        with Session(write) as db, db.begin():
+            shop.require(db, holder(request), True)
+            order_id = queue.control(db, key, task, data.get("printer", ""))
+        return go("/admin/orders/" + order_id)
+
     @app.get("/admin/orders/{key}")
     def detail(request: Request, key: str) -> Response:
         with Session(engine) as db:
@@ -147,6 +187,23 @@ def mount_admin(
                 order=order,
                 quote=db.get(Quote, order.quote_id),
                 lines=orders.lines_for(db, order.quote_id),
+                devices={device.id: device for device in db.scalars(select(Printer))},
+                jobs={
+                    job.line_id: job
+                    for job in db.scalars(
+                        select(PrintJob).join(Line).where(Line.quote_id == order.quote_id)
+                    )
+                },
+                attempts=list(
+                    db.scalars(
+                        select(Attempt)
+                        .join(PrintJob)
+                        .join(Line)
+                        .where(Line.quote_id == order.quote_id)
+                        .order_by(Attempt.started)
+                    )
+                ),
+                supports=queue.supports,
                 shop=db.get(Shop, 1),
             )
 

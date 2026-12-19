@@ -8,7 +8,7 @@ Assume hostile websites, customers, files, proxy metadata and callbacks. Trust o
 |Private documents or tracking URLs leaked|No access logs, external DB and no-store|Opaque IDs, digested tokens, path containment, expiry, download audit, no private analytics|
 |Parser exploit or resource exhaustion|Per-file child with memory and time caps, one checker per app|Stream quotas, type validation, page and pixel limits, restricted subprocess, timeout, cleanup|
 |Forged payment or stale quote|Frozen pricing, manual confirmation only|Immutable prices, raw signature, exact amount/order checks and unique events|
-|Duplicate print or arbitrary file request|No dispatch interface|Authenticated manifests, lease, attempt journal and operator reconciliation|
+|Duplicate print or arbitrary file request|Separate worker, attempt journal, authenticated one-use pipe and manual output confirmation|Authenticated manifests, lease, attempt journal and operator reconciliation|
 |Tunnel bypass or offline replay|Loopback only|Origin authentication, route allowlist and no retry of mutations|
 |Disk loss or theft|Protected data directory required|Encrypted offline backup and tested restoration|
 

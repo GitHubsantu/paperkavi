@@ -4,6 +4,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.db.models import Line, Order, Quote, Revision
+from app.printing.plan import plan
 from app.services.shop import Problem, audit, digest, now, rates, require_open
 
 
@@ -37,7 +38,8 @@ def quote(
     items = draft(db, holder)
     services = rates(db)
     expected = {prefix + item.id for item in items for prefix in ("copies_", "service_")}
-    if not items or set(choices) != expected:
+    options = {prefix + item.id for item in items for prefix in ("range_", "nup_", "duplex_")}
+    if not items or not expected <= choices.keys() or set(choices) - expected - options:
         raise Problem("Your files have changed. Review the cart again.", 409)
     lines = []
     qid = secrets.token_hex(16)
@@ -52,12 +54,22 @@ def quote(
             or not service
         ):
             raise Problem("Choose an available print mode and 1 to 100 copies.", 422)
+        selection = choices.get("range_" + item.id, "").strip().lower() or "all"
+        nup = choices.get("nup_" + item.id, "1")
+        if not nup.isascii() or not nup.isdigit() or len(nup) > 2:
+            raise Problem("Choose a supported N-up layout.", 422)
+        layout = plan(
+            item.pages, int(count), selection, int(nup), choices.get("duplex_" + item.id, "single")
+        )
         lines.append(
             Line(
                 quote_id=qid,
                 revision_id=item.id,
                 service=service.key,
-                pages=item.pages,
+                pages=sum(map(len, layout.groups)),
+                nup=layout.nup,
+                duplex=layout.duplex,
+                selection=selection,
                 rate=service.rate,
                 copies=int(count),
             )

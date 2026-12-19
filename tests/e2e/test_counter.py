@@ -7,6 +7,8 @@ from playwright.sync_api import Page, expect, sync_playwright
 from pypdf import PdfWriter
 
 from app.core.config import Settings
+from app.db.engine import connect
+from app.printing.queue import run_one
 from app.services.shop import code_path
 
 
@@ -80,6 +82,16 @@ def test_order(admin: str, server: str, migrated: Settings, tmp_path: Path) -> N
         buyer.get_by_text("Refresh status").click()
         expect(buyer.get_by_text("Approved for printing")).to_be_visible()
         expect(buyer.get_by_text("Manually confirmed", exact=False)).to_be_visible()
+        seller.get_by_label("I checked the destination").first.check()
+        seller.get_by_text("Queue file 1").click()
+        expect(seller.get_by_text("Simulated printer · queued")).to_be_visible()
+        engine = connect(migrated)
+        assert run_one(engine, migrated)
+        engine.dispose()
+        seller.reload()
+        expect(seller.get_by_text("Simulated printer · simulated")).to_be_visible()
+        seller.get_by_text("Printers", exact=True).click()
+        expect(seller.get_by_text("Recent print jobs")).to_be_visible()
         seller.get_by_text("Sign out").click()
         seller.get_by_label("Password").fill(password)
         seller.get_by_text("Sign in", exact=True).click()
