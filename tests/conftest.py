@@ -31,7 +31,10 @@ def migrated(settings: Settings) -> Settings:
 @contextmanager
 def listener(settings: Settings, owner: bool = False) -> Iterator[str]:
     config = uvicorn.Config(
-        create_app(settings, owner=owner), access_log=False, proxy_headers=False
+        create_app(settings, owner=owner),
+        access_log=False,
+        proxy_headers=False,
+        log_level="warning",
     )
     service = uvicorn.Server(config)
     with socket.socket() as sock:

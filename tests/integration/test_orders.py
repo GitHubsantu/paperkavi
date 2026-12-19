@@ -200,3 +200,47 @@ def test_closed_and_host_boundaries(owner: httpx.Client, client: httpx.Client, s
     assert client.get("/order").status_code == 409
     assert not client.get("/api/v1/shop").json()["open"]
     assert owner.get("/admin/walk-in").status_code == 200
+
+
+def test_private_edits(owner: httpx.Client, client: httpx.Client, server: str) -> None:
+    csrf, key = cart(client)
+    quote = client.post(
+        "/quote", data={"csrf": csrf, "service_" + key: "mono", "copies_" + key: "1"}
+    )
+    checkout = {"csrf": csrf, "quote": field(quote, "quote"), "method": "cash"}
+    assert client.get("/pages/" + key + "/1").content.startswith(b"\xff\xd8")
+    assert client.get("/pages/" + key + "/2").status_code == 404
+    result = client.post(
+        "/edit/" + key, data={"csrf": csrf, "action": "image", "rotate": "90", "left": "25"}
+    )
+    assert result.status_code == 303, result.text
+    edited = result.headers["location"].split("/")[-1]
+    assert client.get("/preview/" + key).status_code == 404
+    assert client.get("/previous/" + edited + "/" + key).status_code == 200
+    assert client.get("/export/" + key).status_code == 404
+    assert client.post("/orders", data=checkout).status_code in (404, 409)
+    with httpx.Client(base_url=server, trust_env=False) as other:
+        other.get("/order")
+        for path in [
+            "/preview/" + edited,
+            "/edit/" + edited,
+            "/export/" + edited,
+            "/previous/" + edited + "/" + key,
+        ]:
+            assert other.get(path).status_code == 404
+    with Image.open(io.BytesIO(client.get("/export/" + edited).content)) as output:
+        assert output.size == (16, 12)
+    assert client.post("/undo/" + edited, data={"csrf": csrf}).status_code == 303
+    assert client.get("/export/" + key).content == png()
+    assert client.get("/edit/" + edited).status_code == 404
+    pdf = client.post("/edit/" + key, data={"csrf": csrf, "action": "export"})
+    assert pdf.status_code == 303
+    selected = pdf.headers["location"].split("/")[-1]
+    quote = client.post(
+        "/quote", data={"csrf": csrf, "service_" + selected: "mono", "copies_" + selected: "1"}
+    )
+    checkout["quote"] = field(quote, "quote")
+    assert client.post("/orders", data=checkout).status_code == 303
+    assert owner.get("/admin/download/" + key).content == png()
+    assert owner.get("/admin/download/" + selected).content.startswith(b"%PDF-")
+    assert client.post("/undo/" + selected, data={"csrf": csrf}).status_code == 404

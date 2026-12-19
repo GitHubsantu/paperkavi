@@ -1,3 +1,4 @@
+import json
 import secrets
 
 from sqlalchemy import delete, select
@@ -12,11 +13,30 @@ def money(paise: int) -> str:
     return f"₹{paise // 100:,}.{paise % 100:02}"
 
 
+def lineage(db: Session, item: Revision) -> list[Revision]:
+    result = []
+    pending = list(json.loads(item.sources))
+    seen = {item.id}
+    while pending:
+        key = pending.pop()
+        parent = db.get(Revision, key)
+        if key in seen or not parent or parent.holder != item.holder or not parent.archived:
+            raise Problem()
+        seen.add(key)
+        result.append(parent)
+        pending.extend(json.loads(parent.sources))
+    return result
+
+
 def draft(db: Session, holder: str) -> list[Revision]:
     return list(
         db.scalars(
             select(Revision)
-            .where(Revision.holder == holder, Revision.submitted.is_(False))
+            .where(
+                Revision.holder == holder,
+                Revision.submitted.is_(False),
+                Revision.archived.is_(False),
+            )
             .order_by(Revision.created, Revision.id)
         )
     )
@@ -109,6 +129,8 @@ def submit(db: Session, holder: str, owner: bool, qid: str, method: str) -> tupl
         raise Problem("Select a supported payment method.", 422)
     for item in items:
         item.submitted = True
+        for previous in lineage(db, item):
+            previous.submitted = True
     token = secrets.token_urlsafe(32)
     result = Order(
         id=secrets.token_hex(16),

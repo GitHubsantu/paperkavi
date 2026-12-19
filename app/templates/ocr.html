@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Recognized text{% endblock %}
+{% block content %}
+<section class="stack"><h1>Recognized text</h1>
+<p>Check the result against the original. OCR may misread characters and does not alter your file.</p>
+<pre class="card whitespace-pre-wrap">{{ words or 'No readable text found.' }}</pre>
+<a class="link" href="/edit/{{ key }}">Back to image</a></section>
+{% endblock %}

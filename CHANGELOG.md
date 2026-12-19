@@ -1,6 +1,10 @@
 # Changes
 
-## Unreleased · Phase 2
+## Unreleased · Phase 3
+
+Added private revision history, undo, page previews, document transforms, image adjustments, optional perspective scanning, A4 ID sheets and optional local Office and OCR adapters. Requires revision 0004. Real converter qualification is pending.
+
+## Phase 2
 
 Added per-file ranges, N-up and duplex calculations, queue controls, persistent attempts, simulation and a Windows print adapter. Requires migration 0003. Hardware qualification is pending.
 

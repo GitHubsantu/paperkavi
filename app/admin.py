@@ -1,3 +1,4 @@
+import json
 from collections.abc import AsyncIterator, Callable
 from typing import Annotated
 
@@ -13,6 +14,7 @@ from app.db.models import Attempt, Line, Login, Order, Printer, PrintJob, Quote,
 from app.portal import fields, go
 from app.printing import queue
 from app.services import orders, shop, storage
+from app.services.conversion import OFFICE
 from app.services.shop import Problem
 
 
@@ -181,12 +183,23 @@ def mount_admin(
             order = db.get(Order, key)
             if not order:
                 raise Problem()
+            lines = orders.lines_for(db, order.quote_id)
+            versions = {line.revision_id: db.get_one(Revision, line.revision_id) for line in lines}
+            lineage = {key: orders.lineage(db, revision) for key, revision in versions.items()}
+            sources = [
+                *versions.values(),
+                *(item for parents in lineage.values() for item in parents),
+            ]
             return view(
                 request,
                 "detail",
                 order=order,
                 quote=db.get(Quote, order.quote_id),
-                lines=orders.lines_for(db, order.quote_id),
+                lines=lines,
+                lineage=lineage,
+                office_sources={
+                    item.id for item in sources if json.loads(item.transformation).get("office")
+                },
                 devices={device.id: device for device in db.scalars(select(Printer))},
                 jobs={
                     job.line_id: job
@@ -215,6 +228,24 @@ def mount_admin(
             shop.require(db, holder(request), True)
             orders.action(db, key, task)
         return go("/admin/orders/" + key)
+
+    @app.get("/admin/source/{key}")
+    def source(request: Request, key: str) -> Response:
+        with Session(write) as db, db.begin():
+            shop.require(db, holder(request), True)
+            item = db.get(Revision, key)
+            if not item or not item.submitted:
+                raise Problem()
+            suffix = json.loads(item.transformation).get("office")
+            if suffix not in OFFICE:
+                raise Problem()
+            path = storage.folder(settings, key) / ("source" + suffix)
+            if path.is_symlink() or not path.is_file():
+                raise Problem()
+            shop.audit(db, "office-download", key)
+            return FileResponse(
+                path, media_type="application/octet-stream", filename="upload" + suffix
+            )
 
     @app.get("/admin/download/{key}")
     @app.get("/admin/preview/{key}")

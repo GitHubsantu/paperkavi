@@ -18,6 +18,20 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="PAPERKAVI_", frozen=True)
     data_dir: Path = Field(default_factory=default_data)
     quota_bytes: int = Field(default=2_000_000_000, ge=1)
+    tesseract: Path | None = None
+    soffice: Path | None = None
+
+    @field_validator("tesseract", "soffice")
+    @classmethod
+    def local_tool(cls, value: Path | None) -> Path | None:
+        if value is not None and (
+            not value.is_absolute()
+            or str(value).startswith(("\\", "//"))
+            or value.resolve().is_relative_to(ROOT)
+        ):
+            raise ValueError("Choose a trusted, external program by absolute path")
+        return value
+
     timezone: str = "Asia/Kolkata"
 
     @field_validator("data_dir")

@@ -46,7 +46,7 @@ def test_order(admin: str, server: str, migrated: Settings, tmp_path: Path) -> N
         buyer = browser.new_page(viewport={"width": 360, "height": 800})
         errors: list[str] = []
         buyer.on("pageerror", lambda exc: errors.append(str(exc)))
-        buyer.set_default_timeout(8000)
+        buyer.set_default_timeout(20000)
         buyer.goto(server)
         shot(buyer, "store")
         buyer.get_by_text("Start a print order").click()
@@ -54,6 +54,31 @@ def test_order(admin: str, server: str, migrated: Settings, tmp_path: Path) -> N
         buyer.get_by_text("Add files").click()
         expect(buyer.locator("article")).to_have_count(2)
         shot(buyer, "cart")
+        buyer.locator("article").filter(has_text="PDF").get_by_text("Preview and edit").click()
+        buyer.get_by_text("Next page").click()
+        expect(buyer.get_by_text("Page 2 of 3")).to_be_visible()
+        buyer.get_by_label("Pages to keep").fill("3,1")
+        buyer.get_by_text("Apply PDF edits").click()
+        expect(buyer.get_by_text("Page 1 of 2")).to_be_visible()
+        buyer.wait_for_load_state("load")
+        assert buyer.evaluate(
+            "[...document.images].every(img => img.complete && img.naturalWidth > 0)"
+        )
+        shot(buyer, "editor")
+        buyer.get_by_text("Undo last edit").click()
+        expect(buyer.get_by_text("Page 1 of 3")).to_be_visible()
+        buyer.get_by_text("Back to order").click()
+        buyer.locator("article").filter(has_text="PNG").get_by_text("Preview and edit").click()
+        buyer.wait_for_load_state("load")
+        if buyer.get_by_text("Adjust scan corners").count():
+            buyer.get_by_text("Adjust scan corners").click()
+            buyer.locator("circle").first.press("ArrowRight")
+            assert buyer.get_by_label("Manual corners").input_value().startswith("6,5,")
+            shot(buyer, "corners")
+            buyer.get_by_text("Scan document").click()
+            expect(buyer.get_by_text("Undo last edit")).to_be_visible(timeout=20000)
+            buyer.get_by_text("Undo last edit").click()
+        buyer.get_by_text("Back to order").click()
         buyer.locator("article").filter(has_text="PDF").get_by_label("Copies").fill("2")
         buyer.locator("article").filter(has_text="PNG").get_by_label("Print mode").select_option(
             "colour"

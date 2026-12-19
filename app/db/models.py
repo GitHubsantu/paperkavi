@@ -56,6 +56,9 @@ class Revision(Base):
     height: Mapped[int]
     created: Mapped[int]
     submitted: Mapped[bool] = mapped_column(default=False)
+    archived: Mapped[bool] = mapped_column(default=False, server_default="0")
+    sources: Mapped[str] = mapped_column(default="[]", server_default="[]")
+    transformation: Mapped[str] = mapped_column(default="{}", server_default="{}")
 
 
 class Quote(Base):

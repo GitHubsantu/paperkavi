@@ -150,6 +150,9 @@ def mount_portal(
             yield form
 
     Form = Annotated[FormData, Depends(posted)]
+    from app.editor import mount_editor
+
+    mount_editor(app, engine, settings, owner, view, holder, posted)
 
     @app.get("/")
     def home(request: Request) -> Response:
@@ -180,6 +183,7 @@ def mount_portal(
                 secret=secret,
                 shop=current,
                 rates=shop.rates(db),
+                office=settings.soffice is not None and settings.soffice.is_file(),
                 items=orders.draft(db, shop.digest(secret)),
             )
             return set_cookie(response, secret)
@@ -205,11 +209,15 @@ def mount_portal(
         with Session(write) as db, db.begin():
             shop.require(db, holder(request), owner)
             item = db.get(Revision, key)
-            if not item or item.holder != holder(request) or item.submitted:
+            if not item or item.holder != holder(request) or item.submitted or item.archived:
                 raise Problem()
             orders.invalidate(db, holder(request))
-            db.delete(item)
-        shutil.rmtree(storage.folder(settings, key), ignore_errors=True)
+            revisions = [item, *orders.lineage(db, item)]
+            keys = [r.id for r in revisions]
+            for revision in revisions:
+                db.delete(revision)
+        for identity in keys:
+            shutil.rmtree(storage.folder(settings, identity), ignore_errors=True)
         return go(cart)
 
     @app.get("/preview/{key}")
@@ -217,7 +225,7 @@ def mount_portal(
         with Session(engine) as db:
             shop.require(db, holder(request), owner)
             item = db.get(Revision, key)
-            if not item or item.holder != holder(request) or item.submitted:
+            if not item or item.holder != holder(request) or item.submitted or item.archived:
                 raise Problem()
             return FileResponse(storage.media(settings, key), media_type="image/jpeg")
 

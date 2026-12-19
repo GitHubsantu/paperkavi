@@ -22,4 +22,6 @@ FastAPI serves Jinja templates and prebuilt Tailwind CSS. SQLAlchemy uses SQLite
 
 Run `uv run playwright install chromium --only-shell` then `uv run pytest -q`. [Testing](docs/TESTING.md) covers Ruff, mypy and optional asset rebuilding with Node 24 and npm. No printer, payment provider or public domain required. After approval and manual confirmation, queue a file to Simulated printer and run `uv run python -m app.printing.worker simulate --once`. The optional Windows adapter uses .NET 10.
 
+Use **Preview and edit** to page through a PDF, extract, reorder, rotate, merge or compress pages, adjust a photo, or place both sides of an ID on A4. Each edit invalidates earlier quotes. Enable local scan correction with `uv sync --locked --extra scan` and run with `uv run --extra scan python -m app`. See [editing and optional converters](docs/EDITING.md).
+
 See [documentation](docs/README.md), [architecture](docs/ARCHITECTURE.md), [Windows operation](docs/DEPLOYMENT.md), [planned Cloudflare setup](docs/CLOUDFLARE.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [progress](docs/PROGRESS.md). Report non-sensitive issues through GitHub and vulnerabilities [privately](SECURITY.md). No open-source licence has been granted. This is development software.

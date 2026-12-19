@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import ROOT, Settings
 from app.db.models import Revision
+from app.services.conversion import OFFICE, convert
 from app.services.orders import check_cart, draft, invalidate
 from app.services.shop import Problem, require, require_open
 
@@ -110,7 +111,16 @@ def store(
             directory = folder(settings, key)
             directory.mkdir(mode=0o700, parents=True)
             pending.append(directory)
-            items.append(inspect_file(settings, holder, source, suffix, key))
+            if suffix in OFFICE:
+                pdf = convert(settings, directory, source, suffix)
+                with pdf.open("rb") as converted:
+                    office = inspect_file(settings, holder, converted, ".pdf", key)
+                pdf.unlink()
+                office.transformation = json.dumps({"office": suffix})
+                office.size += (directory / ("source" + suffix)).stat().st_size
+                items.append(office)
+            else:
+                items.append(inspect_file(settings, holder, source, suffix, key))
         with Session(engine.execution_options(write=True)) as db, db.begin():
             require(db, holder, owner)
             require_open(db, owner)

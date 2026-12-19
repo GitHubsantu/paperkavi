@@ -6,7 +6,12 @@
   <p class="note">{{ line.sides * line.copies }} printed side{{ "s" if line.sides * line.copies != 1 }} · {{ line.sheets }} A4 sheet{{ "s" if line.sheets != 1 }}</p>
   {% if owner and order is defined %}
   <img src="/admin/preview/{{ line.revision_id }}" alt="First page of file {{ loop.index }}" class="max-h-52 border border-slate-200 rounded">
-  <a class="link" href="/admin/download/{{ line.revision_id }}">Download original</a>
+  <a class="link" href="/admin/download/{{ line.revision_id }}">{{ "Download current version" if lineage[line.revision_id] or line.revision_id in office_sources else "Download original" }}</a>
+  {% for parent in lineage[line.revision_id] %}
+    <a class="link" href="/admin/download/{{ parent.id }}">Download {{ "previous version" if parent.sources!="[]" else "source" }} {{ loop.index }} ({{ parent.kind|upper }})</a>
+    {% if parent.id in office_sources %}<a class="link" href="/admin/source/{{ parent.id }}">Download Office original</a>{% endif %}
+  {% endfor %}
+  {% if line.revision_id in office_sources %}<a class="link" href="/admin/source/{{ line.revision_id }}">Download Office original</a>{% endif %}
   <p class="note">Private file. Scan before opening and delete external copies after use.</p>
   {% if order.approved and order.confirmed %}{% include "_job.html" %}{% endif %}
   {% endif %}

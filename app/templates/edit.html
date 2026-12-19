@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block scripts %}{% if scan and item.kind!="pdf" %}<script defer src="/static/js/corners.js"></script>{% endif %}{% endblock %}
+{% block title %}File editor{% endblock %}
+{% block content %}
+<section class="stack">
+  <div class="row"><h1>File editor</h1><a class="link" href="{{ cart }}">Back to order</a></div>
+  <p class="note">Edits create a new version and reset your quote. Review the result before ordering.</p>
+  {% if operation.office %}<p class="total">Check fonts and page breaks against the original. Ask the operator to review spreadsheet scaling.</p>{% endif %}
+  <div class="card bg-paper">
+    <div class="relative mx-auto w-fit max-w-full">
+    <img src="/pages/{{ item.id }}/{{ number }}" class="mx-auto max-h-96 border border-slate-300" alt="Current version, page {{ number }}">
+    {% if scan and item.kind!="pdf" %}
+    <svg class="absolute inset-0 w-full h-full hidden touch-none" id="corner-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Scan boundary">
+      <polygon fill="#2457e633" stroke="#2457e6" stroke-width="1"/>
+      {% for corner in ["Top left","Top right","Bottom right","Bottom left"] %}
+      <circle tabindex="0" aria-label="{{ corner }} corner, use arrow keys" r="4" class="cursor-move" stroke="#17233c" stroke-width="1" fill="#fff"/>
+      {% endfor %}
+    </svg>
+    {% endif %}
+    </div>
+    {% if scan and item.kind!="pdf" %}<button hidden class="link" id="mark-corners" type="button" aria-pressed="false">Adjust scan corners</button>{% endif %}
+    <div class="row">
+      {% if number > 1 %}<a class="link" href="?number={{ number-1 }}">Previous page</a>{% endif %}
+      <span>Page {{ number }} of {{ item.pages }}</span>
+      {% if number < item.pages %}<a class="link" href="?number={{ number+1 }}">Next page</a>{% endif %}
+    </div>
+    {% if history %}
+      <details><summary class="cursor-pointer">Compare with previous version</summary>
+      {% for id in history %}<img src="/previous/{{ item.id }}/{{ id }}" alt="Previous first page">{% endfor %}</details>
+      {% if operation.coverage %}<p>Detected area covers {{ (operation.coverage*100)|round|int }}% of the image. Check every edge.</p>{% endif %}
+      <form method="post" action="/undo/{{ item.id }}">{% include "_csrf.html" %}<button class="link">Undo last edit</button></form>
+    {% endif %}
+    <a class="link" href="/export/{{ item.id }}">Download current {{ item.kind|upper }}</a>
+  </div>
+  <form class="card" method="post" action="/edit/{{ item.id }}">
+    {% include "_csrf.html" %}
+    <label>Rotate clockwise<select name="rotate">{% for n in [0,90,180,270] %}<option value="{{ n }}">{{ n }}°</option>{% endfor %}</select></label>
+    {% if item.kind=="pdf" %}
+      <label>Pages to keep in order<input name="pages" value="all" maxlength="800"></label>
+      <p class="note">Extract part of a document or reorder pages with a list such as 3,1-2. Download the result and undo to extract another part.</p>
+      {% if peers %}<label>Append another PDF<select name="secondary"><option value="">None</option>
+      {% for i,peer in peers %}<option value="{{ peer.id }}">File {{ i }} · {{ peer.pages }} pages</option>{% endfor %}</select></label>{% endif %}
+      <label><input type="checkbox" name="compress">Compress page streams</label>
+      <button class="button" name="action" value="pdf">Apply PDF edits</button>
+    {% else %}
+      <h2>Crop and adjust</h2>
+      <div class="pair">{% for key,value in [('left',0),('top',0),('right',100),('bottom',100)] %}
+        <label>{{ key|capitalize }} edge (%)<input type="number" name="{{ key }}" value="{{ value }}" step="0.1" min="0" max="100" required></label>
+      {% endfor %}</div>
+      <label>Colour<select name="mode"><option value="original">Original</option><option value="gray">Grayscale</option>
+        {% if scan %}<option value="mono">Document black & white</option><option value="adaptive">Adaptive contrast</option>{% endif %}
+      </select></label>
+      {% for key,low,high in [('brightness',50,160),('contrast',50,180),('sharpness',0,200)] %}
+        <label>{{ key|capitalize }} (%)<input type="number" name="{{ key }}" value="100" min="{{ low }}" max="{{ high }}" required></label>
+      {% endfor %}
+      <button class="button" name="action" value="image">Apply to image</button>
+      <button class="link" name="action" value="export">Create PDF with these changes</button>
+      {% if scan %}
+        <h2>Perspective scan</h2>
+        <p class="note">Scan uses detected corners instead of the rectangular crop above. Override with four x,y pairs as percentages, clockwise from top left.</p>
+        <label>Manual corners (optional)<input id="corner-input" name="corners" maxlength="256" placeholder="0,0,100,0,100,100,0,100"></label>
+        <button class="button" name="action" value="scan">Scan document</button>
+      {% endif %}
+    {% endif %}
+    <button type="reset" class="link">Reset settings</button>
+  </form>
+  {% if item.kind!="pdf" %}
+  <form class="card" method="post" action="/edit/{{ item.id }}">
+    {% include "_csrf.html" %}<h2>Front and back on A4</h2>
+    <p class="note">Fit images inside boxes without stretching. Measurements are in millimetres. Export the PDF and print at actual size for physical measurements. The shop queue fits to printable area.</p>
+    <label>Back image<select name="secondary"><option value="">Front only</option>
+    {% for i,peer in peers %}<option value="{{ peer.id }}">File {{ i }} · {{ peer.kind|upper }}</option>{% endfor %}</select></label>
+    <div class="pair">{% for key,label,value in [('width','Width',85.6),('height','Height',54),('x','Left margin',20),('y','Top margin',20),('gap','Vertical gap',8)] %}
+    <label>{{ label }} (mm)<input type="number" step="0.1" name="{{ key }}" required value="{{ value }}" min="0"></label>
+    {% endfor %}</div>
+    <button class="button" name="action" value="card">Create A4 layout</button>
+  </form>
+  {% if ocr %}
+  <form method="post" class="card" action="/ocr/{{ item.id }}">
+    {% include "_csrf.html" %}
+    <label>OCR language<select name="language"><option value="eng">English</option><option value="hin">Hindi</option><option value="ben">Bengali</option></select></label>
+    <button class="button">Read text locally</button>
+  </form>
+  {% endif %}{% endif %}
+</section>
+{% endblock %}
