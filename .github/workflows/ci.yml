@@ -39,6 +39,7 @@ jobs:
       - run: npm run css
       - run: npm run bundle
       - run: git diff --exit-code -- app/static/css app/static/js
+      - run: npm sbom --sbom-format=cyclonedx --package-lock-only > npm-sbom.json
       - run: npm audit --audit-level=high
       - run: uv export --frozen --extra scan --no-emit-project --no-hashes --output-file requirements.txt
       - run: uvx pip-audit --no-deps --disable-pip -r requirements.txt

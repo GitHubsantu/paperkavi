@@ -2,7 +2,7 @@
 
 ## Unreleased · Counter follow-up
 
-Migration 0007 adds pre-payment file replacement, corrective and closed order states, holiday exceptions, walk-in discounts and bulk settings.
+Added a lockfile-based npm inventory check. Migration 0007 adds pre-payment file replacement, corrective and closed order states, holiday exceptions, walk-in discounts and bulk settings.
 
 ## Phase 8
 

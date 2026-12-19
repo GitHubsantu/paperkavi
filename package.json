@@ -1,5 +1,6 @@
 {
   "name": "paperkavi-assets",
+  "version": "0.1.0",
   "private": true,
   "scripts": {
     "edge:test": "node --test edge/worker.test.mjs",
