@@ -2,6 +2,8 @@
 
 Revision 0001_shop creates shops(id INTEGER PK constrained to 1, name trimmed length 1–80, timezone, closed). All fields required. Empty means setup incomplete. The ORM defaults closed. Alembic owns alembic_version. SQLite foreign keys, WAL and busy timeout are configured on every connection. Files stay outside SQLite.
 
+Revision 0002 extends shop hours, pickup instructions, pause, manual UPI and price version. Owners are keyed by shop. Sessions reference owners or represent guests. Revisions with submitted=false form the holder's cart. Documents are keyed by random ID. Creation order uses UTC epoch nanoseconds. Other instants use UTC epoch seconds. A quote holds a snapshot of service rates and page counts in quote_lines. Accepted quotes are unique per order and lines serve as immutable order items. Approval and payment have separate flags. Audit records reference the operator. Writes use BEGIN IMMEDIATE to serialize checkout and rate changes. Downgrade removes the new tables and data. Use only on disposable databases.
+
 ## Target relationships
 
 ```mermaid

@@ -7,10 +7,24 @@
 }
 @layer base {
   body { @apply bg-white text-ink antialiased; font-family: "Segoe UI", system-ui, sans-serif; }
+  body { overflow-wrap: anywhere; }
+  h2 { @apply text-xl font-bold; }
+  label { @apply grid gap-2 font-medium min-w-0; }
+  input:not([type=checkbox],[type=radio],[type=hidden]), select { @apply block w-full min-w-0 min-h-12 rounded-lg border border-slate-400 bg-white p-3 font-normal; }
+  input[type=checkbox], input[type=radio] { @apply size-5 shrink-0 accent-brand; }
+  label:has(input[type=checkbox]), label:has(input[type=radio]) { @apply flex min-h-11 items-center; }
+  input::file-selector-button { @apply cursor-pointer text-blue-800 font-semibold mr-3; }
   h1 { @apply text-4xl font-bold tracking-tight sm:text-5xl; }
   :focus-visible { @apply outline-3 outline-offset-4 outline-brand; }
 }
 @layer components {
+  .stack { @apply grid gap-5 mx-auto w-full max-w-2xl min-w-0; }
+  .card { @apply grid gap-4 rounded-2xl border border-slate-200 p-5 sm:p-7 min-w-0; }
+  .row { @apply flex flex-wrap items-center gap-4 justify-between; }
+  .pair { @apply grid sm:grid-cols-2 gap-4; }
+  .link { @apply inline-flex items-center min-h-11 cursor-pointer font-semibold text-blue-800 hover:underline; }
+  .note { @apply text-sm leading-relaxed text-slate-600; }
+  .total { @apply rounded-xl p-5 bg-paper font-bold text-xl; }
   .wrap { @apply mx-auto w-[min(92%,68rem)]; }
   .hero { @apply rounded-3xl bg-paper p-7 sm:p-12 lg:p-20; }
   .eyebrow { @apply mb-4 text-xs font-bold tracking-widest uppercase text-slate-700; }

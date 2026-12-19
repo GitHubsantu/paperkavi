@@ -33,7 +33,9 @@ def test_sqlite_policy(migrated: Settings) -> None:
         assert conn.scalar(text("PRAGMA foreign_keys")) == 1
         assert conn.scalar(text("PRAGMA busy_timeout")) == 5000
         with pytest.raises(IntegrityError):
-            conn.execute(text("INSERT INTO shops VALUES (2,'Other','UTC',1)"))
+            conn.execute(
+                text("INSERT INTO shops(id,name,timezone,closed) VALUES (2,'Other','UTC',1)")
+            )
     engine.dispose()
 
 

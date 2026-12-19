@@ -1,0 +1,127 @@
+import secrets
+
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from app.db.models import Line, Order, Quote, Revision
+from app.services.shop import Problem, audit, digest, now, rates, require_open
+
+
+def money(paise: int) -> str:
+    return f"₹{paise // 100:,}.{paise % 100:02}"
+
+
+def draft(db: Session, holder: str) -> list[Revision]:
+    return list(
+        db.scalars(
+            select(Revision)
+            .where(Revision.holder == holder, Revision.submitted.is_(False))
+            .order_by(Revision.created, Revision.id)
+        )
+    )
+
+
+def invalidate(db: Session, holder: str) -> None:
+    db.execute(delete(Quote).where(Quote.holder == holder, ~Quote.id.in_(select(Order.quote_id))))
+
+
+def check_cart(items: list[Revision]) -> None:
+    if len(items) > 10 or sum(item.size for item in items) > 100_000_000:
+        raise Problem("Each cart can hold up to 10 files and 100 MB.", 413)
+
+
+def quote(
+    db: Session, holder: str, owner: bool, choices: dict[str, str]
+) -> tuple[Quote, list[Line]]:
+    shop = require_open(db, owner)
+    items = draft(db, holder)
+    services = rates(db)
+    expected = {prefix + item.id for item in items for prefix in ("copies_", "service_")}
+    if not items or set(choices) != expected:
+        raise Problem("Your files have changed. Review the cart again.", 409)
+    lines = []
+    qid = secrets.token_hex(16)
+    for item in items:
+        count = choices["copies_" + item.id]
+        service = services.get(choices["service_" + item.id])
+        if (
+            not count.isascii()
+            or not count.isdecimal()
+            or len(count) > 3
+            or not 1 <= int(count) <= 100
+            or not service
+        ):
+            raise Problem("Choose an available print mode and 1 to 100 copies.", 422)
+        lines.append(
+            Line(
+                quote_id=qid,
+                revision_id=item.id,
+                service=service.key,
+                pages=item.pages,
+                rate=service.rate,
+                copies=int(count),
+            )
+        )
+    invalidate(db, holder)
+    result = Quote(
+        id=qid,
+        holder=holder,
+        expires=now() + 600,
+        version=shop.version,
+        total=sum(line.subtotal for line in lines),
+    )
+    db.add(result)
+    db.flush()
+    db.add_all(lines)
+    return result, lines
+
+
+def lines_for(db: Session, qid: str) -> list[Line]:
+    return list(db.scalars(select(Line).where(Line.quote_id == qid).order_by(Line.id)))
+
+
+def submit(db: Session, holder: str, owner: bool, qid: str, method: str) -> tuple[Order, str]:
+    shop = require_open(db, owner)
+    q = db.get(Quote, qid)
+    if not q or q.holder != holder:
+        raise Problem()
+    items = draft(db, holder)
+    if (
+        q.expires <= now()
+        or q.version != shop.version
+        or not items
+        or {line.revision_id for line in lines_for(db, qid)} != {item.id for item in items}
+    ):
+        raise Problem("Quote changed or expired. Review your current price before ordering.", 409)
+    if method != "cash" and not (shop.upi and method == "upi"):
+        raise Problem("Select a supported payment method.", 422)
+    for item in items:
+        item.submitted = True
+    token = secrets.token_urlsafe(32)
+    result = Order(
+        id=secrets.token_hex(16),
+        quote_id=q.id,
+        pickup=secrets.token_hex(5).upper(),
+        tracking=digest(token),
+        expires=now() + 7 * 86400,
+        placed=now(),
+        walk_in=owner,
+        method=method,
+    )
+    db.add(result)
+    if owner:
+        audit(db, "walk-in", result.id)
+    return result, token
+
+
+def action(db: Session, order_id: str, task: str) -> None:
+    order = db.get(Order, order_id)
+    if not order:
+        raise Problem()
+    if task == "approve" and not order.approved:
+        order.approved = True
+    elif task == "confirm-payment" and not order.confirmed:
+        order.confirmed = True
+    else:
+        raise Problem("Check the current order status.", 409)
+    audit(db, task, order.id)

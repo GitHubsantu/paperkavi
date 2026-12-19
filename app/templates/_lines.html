@@ -1,0 +1,13 @@
+{% for line in lines %}
+<article class="card">
+  <div class="row"><strong>File {{ loop.index }} · {{ labels[line.service] }}</strong><strong>{{ line.subtotal|money }}</strong></div>
+  <p>{{ line.pages }} page{{ 's' if line.pages != 1 }} × {{ line.copies }} {{ "copies" if line.copies != 1 else "copy" }} × {{ line.rate|money }} per side</p>
+  <p class="note">{{ line.pages * line.copies }} printed side{{ "s" if line.pages * line.copies != 1 }} · {{ line.pages * line.copies }} A4 sheet{{ "s" if line.pages * line.copies != 1 }}</p>
+  {% if owner and order is defined %}
+  <img src="/admin/preview/{{ line.revision_id }}" alt="First page of file {{ loop.index }}" class="max-h-52 border border-slate-200 rounded">
+  <a class="link" href="/admin/download/{{ line.revision_id }}">Download original</a>
+  <p class="note">Private file. Scan before opening and delete external copies after use.</p>
+  {% endif %}
+</article>
+{% endfor %}
+<div class="row total">Total <span>{{ quote.total|money }}</span></div>

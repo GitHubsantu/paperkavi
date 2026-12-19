@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Shop settings{% endblock %}
+{% block content %}
+<form class="stack" method="post">
+  <h1>{{ "Set up your shop" if setup else "Shop settings" }}</h1>
+  {% include "_csrf.html" %}
+  {% if setup %}
+  <section class="card">
+    <h2>Owner access</h2>
+    <p class="note">Your private shop folder is {{ folder }}. Open setup-code.txt there to finish setup. To change the folder, stop both apps and update PAPERKAVI_DATA_DIR before continuing.</p>
+    <label>Setup code<input required name="code" autocomplete="off"></label>
+    <label>Create owner password<input type="password" required name="password" minlength="12" maxlength="128" autocomplete="new-password"></label>
+    <p class="note">Use at least 12 characters. Save the password in a password manager.</p>
+  </section>
+  {% endif %}
+  <section class="card">
+    <h2>Storefront</h2>
+    <label>Shop name<input name="name" required maxlength="80" value="{{ shop.name if shop else '' }}"></label>
+    <label>Pickup instructions<input name="instructions" maxlength="250" value="{{ shop.instructions if shop else '' }}"></label>
+    <div class="pair">
+      <label>Opens daily<input type="time" name="opens" required value="{{ shop.opens if shop else '09:00' }}"></label>
+      <label>Closes daily<input type="time" name="closes" required value="{{ shop.closes if shop else '19:00' }}"></label>
+    </div>
+    <label><input type="checkbox" name="closed" {% if not shop or shop.closed %}checked{% endif %}> Pause customer orders</label>
+  </section>
+  <section class="card">
+    <h2>A4 single-sided printing</h2>
+    <p class="note">Set paise per printed side. 100 paise equals ₹1. Changes invalidate open quotes.</p>
+    {% for key,label in labels.items() %}
+    <div class="pair items-end">
+      <label><input type="checkbox" name="enable_{{ key }}" {% if not shop or rates[key].enabled %}checked{% endif %}> {{ label }}</label>
+      <label>{{ label }} rate<input type="number" min="1" max="100000" required name="{{ key }}" value="{{ rates[key].rate if shop else (200 if key=='mono' else 1000) }}"></label>
+    </div>
+    {% endfor %}
+    <p>Cash at the counter is always available.</p>
+    <label><input type="checkbox" name="upi" {% if shop and shop.upi %}checked{% endif %}> Accept UPI at the counter</label>
+  </section>
+  <button class="button">{{ "Create shop" if setup else "Save settings" }}</button>
+</form>
+{% endblock %}

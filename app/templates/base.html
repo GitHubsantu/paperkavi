@@ -9,13 +9,20 @@
   <link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/brand/icon-192.png">
   <link rel="stylesheet" href="/static/css/site.css">
+  {% block scripts %}{% endblock %}
 </head>
 <body class="flex min-h-dvh flex-col">
-  <header class="wrap flex items-center justify-between gap-4 py-6">
+  <header class="wrap flex flex-wrap items-center justify-between gap-4 py-6">
     <a href="/"><img width="158" height="35" src="/static/brand/logo.svg" alt="PaperKavi"></a>
-    {% block nav %}{% endblock %}
+    {% if owner %}
+    <nav aria-label="Shop owner" class="flex gap-3 items-center">
+      {% if shop %}
+      <a class="link" href="/admin">Orders</a><a class="link" href="/admin/settings">Settings</a>
+      <form method="post" action="/logout">{% include "_csrf.html" %}<button class="link">Sign out</button></form>
+      {% else %}<strong>Owner</strong>{% endif %}
+    </nav>{% endif %}
   </header>
-  <main class="wrap flex-1 grid items-center py-8">{% block content %}{% endblock %}</main>
+  <main class="wrap flex-1 grid items-center py-6">{% block content %}{% endblock %}</main>
   <footer class="wrap border-t border-slate-200 py-6 text-sm text-slate-600">Smart Print. Simple Life.</footer>
 </body>
 </html>

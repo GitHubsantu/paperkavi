@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Please review{% endblock %}
+{% block content %}
+<section class="stack"><h1>Please review</h1><p role="alert">{{ message }}</p>
+<div><a class="button" href="/">Return to {{ "owner home" if owner else "shop" }}</a></div></section>
+{% endblock %}

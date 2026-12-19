@@ -11,3 +11,9 @@ Exact versions and hashes are in uv.lock and package-lock.json. Initial metadata
 |Development|pytest, mypy and Ruff MIT, HTTPX BSD-3-Clause, Playwright Apache-2.0, Pillow MIT-CMU. Chromium is test-only with separate notices|
 
 Review locked transitive packages including certifi MPL-2.0, greenlet MIT and PSF-2.0, and OS-specific dependencies. Models, PDF engines, converters and printer runtimes require separate review before use.
+
+## Phase 1 additions
+
+Pillow is now a runtime dependency. Installed metadata lists pypdf BSD-3-Clause, python-multipart Apache-2.0 and argon2-cffi MIT. pypdfium2 5.15.2 declares BSD-3-Clause, Apache-2.0 and dependency licences. PDFium is installed from its wheel for development. Include its full LICENSES and BUILD_LICENSES and complete binary redistribution review before packaging. No PDF binary in source control.
+
+Local JavaScript under app/static/js/vendor includes HTMX 2.0.11 (0BSD), Alpine CSP 3.17.6 and Vue reactivity (MIT). Notices accompany the files. npm run bundle refreshes the JS from pinned packages. On Alpine upgrades obtain the matching upstream LICENSE.md and verify all notices.

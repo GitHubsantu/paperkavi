@@ -1,8 +1,8 @@
 # PaperKavi
 
-**Smart Print. Simple Life.** A local-first application for small print shops in India. The Windows shop PC will hold documents, orders and the print queue. The current foundation serves a responsive closed-shop page and separate liveness and database readiness checks. Order intake and printing are disabled.
+**Smart Print. Simple Life.** A local-first application for small print shops in India. The Windows shop PC will hold documents, orders and the print queue. Phase 1 supports local owner setup, guest and walk-in orders, PDF and image previews, A4 single-sided pricing, approval, manual cash or UPI confirmation and private tracking. Use synthetic files only. No printer dispatch, payment provider or public ingress yet.
 
-![PaperKavi closed storefront in Chromium](docs/screenshots/closed-1366.png)
+![Customer storefront](docs/screenshots/store.png) ![Quote review](docs/screenshots/review.png)
 
 ## Run locally
 
@@ -11,12 +11,12 @@ Use Git, [uv](https://docs.astral.sh/uv/) and Python 3.12 on a supported Windows
 ```powershell
 uv sync --locked
 uv run alembic upgrade head
-uv run python -m app
+uv run python -m app owner
 ```
 
-Open [the local shop](http://127.0.0.1:8000/) and [check readiness](http://127.0.0.1:8000/health/ready). Stop with Ctrl+C. A ready database and a closed shop are compatible. Keep the listener private.
+Visit [owner setup](http://localhost:8001/) on this PC. Copy the one-time code from setup-code.txt in your private data folder. Configure hours and rates and clear **Pause customer orders** when ready. Run `uv run python -m app` in a second PowerShell window with the same environment. Open [the local shop](http://127.0.0.1:8000/) and [check readiness](http://127.0.0.1:8000/health/ready). Stop both processes with Ctrl+C. A ready database and a closed shop are compatible. Keep the listener private.
 
-FastAPI serves Jinja templates and prebuilt Tailwind CSS. SQLAlchemy uses SQLite WAL under %LOCALAPPDATA%\PaperKavi on Windows. Set PAPERKAVI_DATA_DIR outside the checkout and PAPERKAVI_TIMEZONE in the process environment as needed. See [.env.example](.env.example). [Back up](docs/BACKUP_RECOVERY.md) before migrations.
+FastAPI serves Jinja templates and prebuilt Tailwind CSS. SQLAlchemy uses SQLite WAL under %LOCALAPPDATA%\PaperKavi on Windows. Set PAPERKAVI_DATA_DIR outside the checkout and PAPERKAVI_TIMEZONE before setup. PAPERKAVI_QUOTA_BYTES defaults to 2 GB of originals. See [owner access and recovery](docs/SECURITY.md). See [.env.example](.env.example). [Back up](docs/BACKUP_RECOVERY.md) before migrations.
 
 ## Verify and develop
 

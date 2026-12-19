@@ -17,6 +17,7 @@ def default_data() -> Path:
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="PAPERKAVI_", frozen=True)
     data_dir: Path = Field(default_factory=default_data)
+    quota_bytes: int = Field(default=2_000_000_000, ge=1)
     timezone: str = "Asia/Kolkata"
 
     @field_validator("data_dir")

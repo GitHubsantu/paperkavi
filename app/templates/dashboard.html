@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<section class="stack">
+  <div class="row">
+    <div><p class="eyebrow">{{ shop.name }} · {{ 'Open' if opened else 'Closed' }}</p><h1>Orders</h1></div>
+    <a class="button" href="/admin/walk-in">New walk-in</a>
+  </div>
+  {% for order,quote in rows %}
+  <a class="card hover:bg-paper" href="/admin/orders/{{ order.id }}">
+    <div class="row"><strong>{{ order.pickup }}</strong><strong>{{ quote.total|money }}</strong></div>
+    <p>{{ 'Walk-in' if order.walk_in else 'Customer' }} · {{ 'Approved' if order.approved else 'Awaiting approval' }} · {{ 'Confirmed' if order.confirmed else 'Unpaid' }}</p>
+  </a>
+  {% else %}<p class="card">No orders on this page.</p>{% endfor %}
+  <div class="row">{% if page>1 %}<a class="link" href="?page={{ page-1 }}">Newer orders</a>{% endif %}
+    {% if more %}<a class="link" href="?page={{ page+1 }}">Older orders</a>{% endif %}</div>
+</section>
+{% endblock %}

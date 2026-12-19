@@ -1,0 +1,94 @@
+import os
+import secrets
+from pathlib import Path
+
+from PIL import Image
+from playwright.sync_api import Page, expect, sync_playwright
+from pypdf import PdfWriter
+
+from app.core.config import Settings
+from app.services.shop import code_path
+
+
+def shot(page: Page, name: str) -> None:
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    if folder := os.getenv("PK_SCREENSHOTS"):
+        page.screenshot(path=Path(folder) / f"{name}.png", full_page=True)
+
+
+def test_order(admin: str, server: str, migrated: Settings, tmp_path: Path) -> None:
+    image = tmp_path / "sample.png"
+    Image.new("RGB", (300, 200), "#a6caff").save(image)
+    pdf = tmp_path / "sample.pdf"
+    writer = PdfWriter()
+    for _ in range(3):
+        writer.add_blank_page(width=595, height=842)
+    writer.write(pdf)
+    password = secrets.token_urlsafe(20)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        seller = browser.new_page()
+        seller.set_default_timeout(5000)
+        seller.goto(admin)
+        seller.get_by_label("Setup code").fill(code_path(migrated).read_text())
+        seller.get_by_label("Create owner password").fill(password)
+        seller.get_by_label("Shop name").fill("Riverbank Print")
+        seller.get_by_label("Opens daily").fill("00:00")
+        seller.get_by_label("Closes daily").fill("23:59")
+        seller.get_by_label("Pause customer orders").uncheck()
+        seller.get_by_label("Accept UPI").check()
+        seller.get_by_text("Create shop").click()
+        expect(seller.get_by_role("heading", name="Orders")).to_be_visible()
+        assert not code_path(migrated).exists()
+
+        buyer = browser.new_page(viewport={"width": 360, "height": 800})
+        errors: list[str] = []
+        buyer.on("pageerror", lambda exc: errors.append(str(exc)))
+        buyer.set_default_timeout(8000)
+        buyer.goto(server)
+        shot(buyer, "store")
+        buyer.get_by_text("Start a print order").click()
+        buyer.get_by_label("Choose files").set_input_files([image, pdf])
+        buyer.get_by_text("Add files").click()
+        expect(buyer.locator("article")).to_have_count(2)
+        shot(buyer, "cart")
+        buyer.locator("article").filter(has_text="PDF").get_by_label("Copies").fill("2")
+        buyer.locator("article").filter(has_text="PNG").get_by_label("Print mode").select_option(
+            "colour"
+        )
+        buyer.get_by_text("Review price").click()
+        expect(buyer.locator(".total")).to_contain_text("₹22.00")
+        buyer.get_by_label("UPI at the shop").check()
+        shot(buyer, "review")
+        buyer.get_by_text("Confirm order").click()
+        expect(buyer.get_by_text("Awaiting shop approval")).to_be_visible()
+        assert "/track/" in buyer.url
+        code = buyer.locator("h1").inner_text()
+        seller.reload()
+        seller.get_by_text(code).click()
+        expect(seller.locator("article img")).to_have_count(2)
+        shot(seller, "owner-order")
+        with seller.expect_download() as download:
+            seller.get_by_text("Download original").first.click()
+        assert download.value.path().read_bytes() in [pdf.read_bytes(), image.read_bytes()]
+        seller.get_by_label("I have reviewed").check()
+        seller.get_by_text("Approve order").click()
+        expect(seller.get_by_text("Unpaid", exact=False)).to_be_visible()
+        seller.get_by_label("I verified receipt").check()
+        seller.get_by_text("Confirm payment").click()
+        expect(seller.get_by_text("Manually confirmed", exact=False)).to_be_visible()
+        buyer.get_by_text("Refresh status").click()
+        expect(buyer.get_by_text("Approved for printing")).to_be_visible()
+        expect(buyer.get_by_text("Manually confirmed", exact=False)).to_be_visible()
+        seller.get_by_text("Sign out").click()
+        seller.get_by_label("Password").fill(password)
+        seller.get_by_text("Sign in", exact=True).click()
+        seller.get_by_text("New walk-in").click()
+        seller.get_by_label("Choose files").set_input_files(image)
+        seller.get_by_text("Add files").click()
+        seller.get_by_text("Review price").click()
+        seller.get_by_text("Confirm order").click()
+        expect(seller.get_by_text("Unpaid · CASH", exact=False)).to_be_visible()
+        assert "/admin/orders/" in seller.url
+        assert not errors
+        browser.close()

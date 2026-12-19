@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block scripts %}
+{% if not owner %}
+<meta name="htmx-config" content='{"historyCacheSize":0,"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"selfRequestsOnly":true}'>
+<script defer src="/static/js/forms.js"></script>
+<script defer src="/static/js/vendor/htmx.min.js"></script>
+{% endif %}
+{% endblock %}
+{% block title %}Order status{% endblock %}
+{% block content %}
+<section class="stack" id="status" hx-history="false" aria-live="polite">
+  <div><p class="eyebrow">{{ shop.name }} · Pickup code</p><h1>{{ order.pickup }}</h1></div>
+  <h2>{{ "Approved for printing" if order.approved else "Awaiting shop approval" }}</h2>
+  <p>{{ "Manually confirmed" if order.confirmed else "Unpaid" }} · {{ order.method|upper }} at the counter</p>
+  {% if not owner %}
+  <p>{{ shop.instructions }}</p>
+  <p class="note">Keep this private link to check your order for seven days. The pickup code alone cannot open it.</p>
+  <a class="link" href="" hx-get="" hx-select="#status" hx-target="#status" hx-swap="outerHTML">Refresh status</a>
+  <p id="refresh-error" role="alert" hidden>Cannot refresh right now. The status above may be out of date.</p>
+  {% endif %}
+  {% include "_lines.html" %}
+  {% if owner %}
+  {% for task,label,prompt,done in [('approve','Approve order','I have reviewed the documents and price.',order.approved),('confirm-payment','Confirm payment','I verified receipt of the full amount in cash or in the shop account.',order.confirmed)] %}
+  {% if not done %}
+  <form class="card" action="/admin/orders/{{ order.id }}/{{ task }}" method="post">
+    {% include "_csrf.html" %}
+    <label><input required type="checkbox" name="confirm" value="yes">{{ prompt }}</label>
+    <button class="button">{{ label }}</button>
+  </form>
+  {% endif %}{% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

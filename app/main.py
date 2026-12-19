@@ -2,7 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.base import RequestResponseEndpoint
@@ -10,11 +10,16 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.core.config import ROOT, Settings
 from app.db.engine import connect, current_schema, ready
+from app.portal import mount_portal
 
 templates = Jinja2Templates(directory=ROOT / "app/templates")
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_owner(settings: Settings | None = None) -> FastAPI:
+    return create_app(settings, owner=True)
+
+
+def create_app(settings: Settings | None = None, *, owner: bool = False) -> FastAPI:
     config = settings or Settings()
     engine = connect(config)
     head = current_schema()
@@ -28,6 +33,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
     app.mount("/static", StaticFiles(directory=ROOT / "app/static"), name="static")
 
+    mount_portal(app, engine, config, owner, head, templates)
+
     @app.middleware("http")
     async def headers(request: Request, call_next: RequestResponseEndpoint) -> Response:
         response = await call_next(request)
@@ -35,7 +42,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             {
                 "Cache-Control": "no-store",
                 "X-Content-Type-Options": "nosniff",
-                "Referrer-Policy": "no-referrer",
+                "Referrer-Policy": "strict-origin",
                 "Content-Security-Policy": (
                     "default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
                     "base-uri 'none'; form-action 'self'"
@@ -53,15 +60,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not ready(engine, head):
             return JSONResponse({"status": "unavailable"}, 503)
         return JSONResponse({"status": "ready"})
-
-    @app.get("/", response_class=HTMLResponse)
-    def storefront(request: Request) -> Response:
-        available = ready(engine, head)
-        return templates.TemplateResponse(
-            request=request,
-            name="closed.html",
-            context={"available": available},
-            status_code=200 if available else 503,
-        )
 
     return app

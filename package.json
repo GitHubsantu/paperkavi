@@ -2,10 +2,13 @@
   "name": "paperkavi-assets",
   "private": true,
   "scripts": {
+    "bundle": "node scripts/bundle.mjs",
     "css": "tailwindcss -i ./assets/site.css -o ./app/static/css/site.css --minify"
   },
   "devDependencies": {
+    "@alpinejs/csp": "3.17.6",
     "@tailwindcss/cli": "^4.1.15",
+    "htmx.org": "2.0.11",
     "tailwindcss": "^4.1.15"
   }
 }
