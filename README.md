@@ -4,6 +4,10 @@
 
 ![Customer storefront](docs/screenshots/store.png) ![Quote review](docs/screenshots/review.png)
 
+## Windows station
+
+See [installation and operation](docs/DEPLOYMENT.md), [owner guide](docs/OWNER_GUIDE.md) and [customer guide](docs/CUSTOMER_GUIDE.md). The private Windows bundle supports install, start, health, stop, hourly file retention and [tested backup and restore](docs/BACKUP_RECOVERY.md). Review [limitations](docs/KNOWN_ISSUES.md) and [qualification](docs/RELEASE_PROCESS.md) before any pilot.
+
 ## Run locally
 
 Use Git, [uv](https://docs.astral.sh/uv/) and Python 3.12 on a supported Windows x64 system. uv can install Python. From the checkout in PowerShell run

@@ -9,7 +9,7 @@ A checkpoint requires working code, passing applicable tests, accurate docs, sta
 |2 Print queue|Verified and pushed, hardware pending|C# build, fake capability and lifecycle tests, sheet/copy accounting, crash, lease and duplicate tests. Separate device checklist|
 |3 Editing|Pushed, real converter qualification pending|Immutable versions, conversion isolation, crop, page operations, scan, OCR and ID fixtures|
 |4 Photo|Pushed, portrait qualification pending|Physical layout and manual fallback, consented local models with provenance and CPU tests|
-|5 Payments|Automated checks passed, merchant testing pending|Mock and sandbox signatures, mismatch, replay, delayed events, refunds and crash recovery|
-|6 Edge|Local checks passed, deployment pending|Worker tests, ingress isolation, offline and recovery simulation, Windows startup instructions|
-|7 Operations|Core checks passed, language review pending|Staff permissions, reconciled reporting, inventory, receipts, i18n and accessibility checks|
-|8 Release|Planned|Installer, backup restore, update rollback, measurements, guides, licences and qualification record|
+|5 Payments|Pushed, automated checks passed, merchant testing pending|Mock and sandbox signatures, mismatch, replay, delayed events, refunds and crash recovery|
+|6 Edge|Pushed, local checks passed, deployment pending|Worker tests, ingress isolation, offline and recovery simulation, Windows startup instructions|
+|7 Operations|Pushed, core checks passed, language review pending|Staff permissions, reconciled reporting, inventory, receipts, i18n and accessibility checks|
+|8 Release|Development bundle tested, release withheld|Installer, backup restore, update rollback, measurements, guides, licences and qualification record|

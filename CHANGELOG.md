@@ -1,6 +1,10 @@
 # Changes
 
-## Unreleased · Phase 7
+## Unreleased · Phase 8
+
+Added the Windows station bundle, hourly retention, integrity and backup commands, protected restore, reproducible synthetic benchmark and operator guides. Unpublished development build.
+
+## Phase 7
 
 Added restricted staff logins, pickup, team audit, counter entries, stock, reporting and CSV summaries, partial translations and in-page order notifications. Requires revision 0006.
 

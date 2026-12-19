@@ -1,7 +1,8 @@
+import asyncio
 import secrets
 
+import httpx
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy.orm import Session
 from test_orders import PREFS, field, png
@@ -31,27 +32,36 @@ def test_origin(migrated: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
             "origin_secret": SecretStr(key),
         }
     )
-    with TestClient(
-        create_origin(config), base_url="https://origin.example.com", follow_redirects=False
-    ) as c:
-        assert c.get("/", headers={"x-forwarded-host": "print.example.com"}).status_code == 403
-        assert c.get("/", headers={"x-pk-origin": "spoof"}).status_code == 403
+    asyncio.run(check_listener(config, key))
+
+
+async def check_listener(config: Settings, key: str) -> None:
+    app = create_origin(config)
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url="https://origin.example.com",
+            follow_redirects=False,
+        ) as c,
+    ):
+        assert (
+            await c.get("/", headers={"x-forwarded-host": "print.example.com"})
+        ).status_code == 403
+        assert (await c.get("/", headers={"x-pk-origin": "spoof"})).status_code == 403
         c.headers["x-pk-origin"] = key
-        assert c.get("/", headers={"host": "localhost"}).status_code in (400, 403)
+        assert (await c.get("/", headers={"host": "localhost"})).status_code in (400, 403)
         for path in ("/admin", "/admin/printers", "/setup", "/login", "/agent"):
-            assert c.get(path).status_code == 404
-        assert c.get("/health/ready").status_code == 200
-        page = c.get("/order")
+            assert (await c.get(path)).status_code == 404
+        assert (await c.get("/health/ready")).status_code == 200
+        page = await c.get("/order")
         assert "Secure" in page.headers["set-cookie"]
         assert "__Host-pk_guest" in c.cookies
         form = {"csrf": field(page)}
         assert (
-            c.post(
-                "/uploads", data=form, headers={"origin": "https://origin.example.com"}
-            ).status_code
-            == 403
-        )
-        res = c.post(
+            await c.post("/uploads", data=form, headers={"origin": "https://origin.example.com"})
+        ).status_code == 403
+        res = await c.post(
             "/uploads",
             data=form,
             headers={"origin": "https://print.example.com"},

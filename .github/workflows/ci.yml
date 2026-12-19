@@ -28,6 +28,8 @@ jobs:
       - run: dotnet run --project printer-agent/tests -c Release
         if: runner.os == 'Windows'
       - run: uv run --frozen pytest -q
+      - run: uv run --frozen python scripts/package.py
+      - run: uv export --locked --no-dev --extra scan --format cyclonedx1.5 --output-file sbom.json --quiet
       - uses: actions/setup-node@v5
         with:
           node-version: 24

@@ -12,7 +12,7 @@
     <label>{{ tr('Choose files') }}<input type="file" name="file" accept=".pdf,.jpeg,.jpg,.png,.webp{% if office %},.docx,.pptx,.xlsx{% endif %}" required multiple></label>
     <p class="note">PDF up to 200 pages without passwords or interactive forms. Still JPEG, PNG or WebP up to 24 megapixels. 50 MB per file, 10 files and 100 MB total.</p>
     {% if office %}<p class="note">Simple DOCX, PPTX and XLSX files are converted to PDF. Check fonts, breaks and sheet scaling in the editor. Ask the operator to review spreadsheets.</p>{% endif %}
-    <p class="note">Use test files only. Submitted files stay on the shop PC until manually removed.</p>
+    <p class="note">Use test files only. Unfinished drafts expire with the session. The station removes collected files after {{ shop.retention }} hours.</p>
     <button class="button" x-bind:disabled="busy" x-text="label" aria-live="polite">Add files</button>
   </form>
   <details class="card">

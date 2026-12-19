@@ -29,3 +29,5 @@ With a private .NET SDK, set DOTNET_ROOT to its installation directory and prepe
 Run npm run edge:test and npm run edge:check after npm ci --ignore-scripts. Verify issuer, Host, secret, CSRF and cookie restrictions with python -m pytest tests/integration/test_origin.py. Use CLOUDFLARE.md for the deployment smoke matrix.
 
 Phase 7 checks in test_operations cover the role matrix, revocation, audit, duplicate entries, nonnegative stock, confirmed pickup, dispatch pause, reconciliation and CSV exclusion of user text. Browser checks cover keyboard focus, labels, translations and 375 px reporting. Human language review and a full accessibility audit remain pending.
+
+Phase 8 uses python -m pytest tests/integration/test_maintenance.py for stopped backup, fresh restore, tamper refusal, job quarantine, retention and accounting preservation. Run python -m scripts.benchmark for the disposable fixture. See PERFORMANCE.md. Build the Windows archive twice and compare hashes. Extract into a separate directory, install against an empty private path, start, run health and check, stop and verify the station log. Restore into a third directory before trying any upgrade.

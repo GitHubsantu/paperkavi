@@ -49,3 +49,11 @@ Hosted Windows and Ubuntu passed for Phase 5 on run 50506193840 and Phase 6 on r
 ## 7 · Counter operations · 2026-12-19
 
 Revision 0006 adds staff roles, grant removal, revocation and audit, working reports, CSV totals, manual inventory, expenses, other cash sales, dispatch pause, pickup, private notes and order search. Added partial English/Hindi/Bengali support and opt-in visible-page status updates. Verified npm run css, 5 Worker tests, Ruff lint and format, both mypy targets and python -m pytest -q (76 passed with the same TestClient warning). Inspected 375 px reporting, checked labels, keyboard focus, watch toggle, bilingual text, role restrictions, refund accounting, pickup and stock limits. Human review, additional order lifecycle controls and external integrations remain open in KNOWN_ISSUES.md. Next harden local operations and test restore and installation.
+
+Verified Phase 7 remote main at 2c9af51ba6b1c7f2390476e35e02a68f07e83668. Windows and Ubuntu passed on run 50507838304.
+
+## 8 · Local hardening and handover · 2026-12-19
+
+Added app.maintenance checks, stopped snapshots and restore with quarantined dispatch, bounded retention, a two-listener station with rotating lifecycle logs, station.cmd, private ZIP assembly and synthetic benchmarks. Updated operator guides and release, rollback and licensing checklists. Ran the base installer from an extracted Windows bundle in a separate directory with an offline cache. Both health endpoints passed and the station stopped cleanly. The installer account must also own the private data. Backup and restore checks use synthetic files only.
+
+Ruff lint and format passed. Both mypy targets passed on 63 source files. python -m pytest -q passed 78 tests without warnings, including the revised HTTPX origin test. dotnet run --project printer-agent/tests -c Release --no-restore passed 8 checks. npm run css, bundle, edge:test (5 checks), edge:check and a local CycloneDX export passed. Runtime measurements are in PERFORMANCE.md. Review RELEASE_PROCESS.md before any external action. The precise pushed revision is available from git log and the checkpoint report.

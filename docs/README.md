@@ -5,4 +5,4 @@
 - **Operate locally** using [deployment](DEPLOYMENT.md), [backup](BACKUP_RECOVERY.md), [troubleshooting](TROUBLESHOOTING.md), [performance](PERFORMANCE.md) and [release checks](RELEASE_PROCESS.md).
 - **Qualify external components** using [printing](PRINTING.md), [Cloudflare](CLOUDFLARE.md), [payments](PAYMENTS.md), [models](AI_MODELS.md) and [licences](THIRD_PARTY_LICENSES.md).
 
-The roadmap distinguishes implemented behavior from design. Owner and customer guides are release prerequisites.
+The roadmap distinguishes implemented behavior from design. See the [owner guide](OWNER_GUIDE.md) and [customer guide](CUSTOMER_GUIDE.md).

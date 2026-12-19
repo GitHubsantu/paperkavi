@@ -214,6 +214,7 @@ def mount_admin(
                 quote=db.get(Quote, order.quote_id),
                 lines=lines,
                 lineage=lineage,
+                purged={key for key, item in versions.items() if item.size == 0},
                 office_sources={
                     item.id for item in sources if json.loads(item.transformation).get("office")
                 },

@@ -27,3 +27,5 @@ See AI_MODELS.md for OpenCV cascade provenance and licence obligations. They are
 QR generation uses qrcode 8.3.1 (BSD-3-Clause). HTTPX is a runtime dependency for server-side sandbox verification. No provider SDK is embedded.
 
 Development tools Wrangler 4.176.0 (MIT OR Apache-2.0) and Miniflare 5.20261216.0 (MIT) are locked via npm. No tunnel binary is shipped.
+
+Generate the Python inventory using uv export --locked --no-dev --extra scan --format cyclonedx1.5 --output-file sbom.json --quiet. The local export produced 38 components. Run npm sbom --sbom-format=cyclonedx for build tooling and review lockfile licence metadata and notices. No new permission to redistribute third-party binaries is assumed. The source bundle is for private development only.
