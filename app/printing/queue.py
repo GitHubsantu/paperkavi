@@ -47,6 +47,8 @@ def control(db: Session, job_id: str, task: str, printer_id: str = "") -> str:
     assert line
     order = db.scalar(select(Order).where(Order.quote_id == line.quote_id))
     assert order
+    if task == "retry" and not order.confirmed:
+        raise Problem("Unpaid or refunded order.", 409)
     if task == "cancel" and job.state in {"queued", "failed"}:
         job.state = "cancelled"
     elif task == "priority" and job.state == "queued":

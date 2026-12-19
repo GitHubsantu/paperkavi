@@ -11,7 +11,10 @@
 <section class="stack" id="status" hx-history="false" aria-live="polite">
   <div><p class="eyebrow">{{ shop.name }} · Pickup code</p><h1>{{ order.pickup }}</h1></div>
   <h2>{{ "Ready for pickup" if collected_ready else "Approved for printing" if order.approved else "Awaiting shop approval" }}</h2>
-  <p>{{ "Manually confirmed" if order.confirmed else "Unpaid" }} · {{ order.method|upper }} at the counter</p>
+  {% if payment and not manual %}<p class="total">Sandbox ? {{ payment.provider|capitalize }} ? {{ payment.state }}. No money collected.</p>
+  {% elif payment and payment.refunded %}<p>Manual refund ? {{ payment.refunded|money }} returned ? {{ payment.state }}</p>
+  {% else %}<p>{{ "Manually confirmed" if order.confirmed else "Unpaid" }} · {{ order.method|upper }} at the counter</p>{% endif %}
+  {% include "_payment.html" %}
   {% if not owner %}
   <p>{{ shop.instructions }}</p>
   <p class="note">Keep this private link to check your order for seven days. The pickup code alone cannot open it.</p>
@@ -20,7 +23,7 @@
   {% endif %}
   {% include "_lines.html" %}
   {% if owner %}
-  {% for task,label,prompt,done in [('approve','Approve order','I have reviewed the documents and price.',order.approved),('confirm-payment','Confirm payment','I verified receipt of the full amount in cash or in the shop account.',order.confirmed)] %}
+  {% for task,label,prompt,done in [('approve','Approve order','I have reviewed the documents and price.',order.approved),('confirm-payment','Confirm payment','I verified receipt of the full amount in cash or in the shop account.',order.confirmed or payment)] %}
   {% if not done %}
   <form class="card" action="/admin/orders/{{ order.id }}/{{ task }}" method="post">
     {% include "_csrf.html" %}

@@ -6,12 +6,14 @@ dependencies = [
     "alembic>=1.16,<2",
     "argon2-cffi>=25,<27",
     "fastapi>=0.120,<1",
+    "httpx>=0.29,<1",
     "jinja2>=3.1.6,<4",
     "pillow>=12,<14",
     "pydantic-settings>=2.10,<3",
     "pypdf>=6,<8",
     "pypdfium2>=5,<7",
     "python-multipart>=0.0.20,<1",
+    "qrcode>=8.2,<9",
     "sqlalchemy>=2.0.41,<2.1",
     "tzdata",
     "uvicorn>=0.35,<1",
@@ -25,7 +27,6 @@ scan = [
 
 [dependency-groups]
 dev = [
-    "httpx>=0.28,<1",
     "mypy>=1.17,<3",
     "playwright>=1.56,<2",
     "pytest>=8.4,<10",
@@ -48,5 +49,5 @@ strict = true
 files = ["app", "tests", "migrations", "scripts"]
 
 [[tool.mypy.overrides]]
-module = "pypdfium2.*"
+module = ["pypdfium2.*","qrcode.*"]
 ignore_missing_imports = true

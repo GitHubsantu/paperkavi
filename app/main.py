@@ -38,6 +38,11 @@ def create_app(settings: Settings | None = None, *, owner: bool = False) -> Fast
     @app.middleware("http")
     async def headers(request: Request, call_next: RequestResponseEndpoint) -> Response:
         response = await call_next(request)
+        allow_payu = (
+            " https://test.payu.in"
+            if config.sandbox and not owner and request.url.path.endswith("/payments")
+            else ""
+        )
         response.headers.update(
             {
                 "Cache-Control": "no-store",
@@ -45,7 +50,7 @@ def create_app(settings: Settings | None = None, *, owner: bool = False) -> Fast
                 "Referrer-Policy": "strict-origin",
                 "Content-Security-Policy": (
                     "default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
-                    "base-uri 'none'; form-action 'self'"
+                    "base-uri 'none'; form-action 'self'" + allow_payu
                 ),
             }
         )

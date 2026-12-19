@@ -30,4 +30,10 @@ Hosted Phase 3 Windows and Ubuntu checks passed on run 50503708519.
 
 ## 4 · Photo studio · 2026-12-19
 
-Added generic presets, custom metric and inch dimensions, manual framing, optional local OpenCV suggestions and background masks, sheet capacity, cut guides and exact PDF placement. Reviewed licence and file digests in AI_MODELS.md. npm run css, Ruff lint and format, mypy for Windows and Linux targets passed. python -m pytest -q passed 63 tests with the scan extra, including PDF edge measurements at 254 DPI, manual fallback, synthetic CPU checks and a mobile browser sheet workflow. Inspected 360 px studio rendering. External printer and real portrait checks remain pending.
+Added generic presets, custom metric and inch dimensions, manual framing, optional local OpenCV suggestions and background masks, sheet capacity, cut guides and exact PDF placement. Reviewed licence and file digests in AI_MODELS.md. npm run css, Ruff lint and format, mypy for Windows and Linux targets passed. python -m pytest -q passed 63 tests with the scan extra, including PDF edge measurements at 254 DPI, manual fallback, synthetic CPU checks and a mobile browser sheet workflow. Inspected 360 px studio rendering. External printer and real portrait checks remain pending. Verified remote main at 6fadbc77e4ba7fabd26531765231081201e35d09.
+
+Hosted Phase 4 Windows and Ubuntu checks passed on run 50504379370.
+
+## 5 · Payments · 2026-12-19
+
+Implemented revision 0005, manual payment receipts and refund records, optional UPI QR, disabled-by-default PayU and Razorpay test adapters, signed callbacks and owner reconciliation. Reviewed provider documentation linked in PAYMENTS. Ruff checks, formatting, mypy on Windows and Linux targets, locked Python dependency audit and python -m pytest -q passed (69 tests), including mocked provider transports, duplicates, delayed capture, crash recovery, amount mismatches and browser refund. No external checkout tested. Next run local Worker and tunnel boundary tests.

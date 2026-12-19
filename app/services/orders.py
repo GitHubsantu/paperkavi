@@ -155,7 +155,9 @@ def action(db: Session, order_id: str, task: str) -> None:
     if task == "approve" and not order.approved:
         order.approved = True
     elif task == "confirm-payment" and not order.confirmed:
-        order.confirmed = True
+        from app.payments.ledger import confirm
+
+        confirm(db, order)
     else:
         raise Problem("Check the current order status.", 409)
     audit(db, task, order.id)

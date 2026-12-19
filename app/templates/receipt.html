@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Receipt{% endblock %}
+{% block content %}
+<section class="stack">
+  <h1>{{ shop.name }}</h1>
+  <h2>{{ "Receipt" if manual else "Sandbox only · no funds collected" }} {{ record.id }}</h2>
+  <p>Pickup {{ purchase.pickup }} · {{ payment.provider|upper }} · {{ payment.state }}</p>
+  {% include "_lines.html" %}
+  <p>Refunded {{ payment.refunded|money }}</p>
+  <strong>{{ "Retained" if manual else "Simulated" }} {{ (payment.amount-payment.refunded)|money }}</strong>
+  <p class="note">Shop record only. Use your browser’s print menu for a paper copy.</p>
+</section>
+{% endblock %}

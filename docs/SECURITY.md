@@ -11,3 +11,5 @@ PDF and image validation has time, process and memory limits. The subprocess sti
 On suspected compromise stop ingress, pause dispatch, isolate the machine, preserve minimal audit evidence, revoke sessions, rotate affected credentials, investigate scope and seek qualified advice on notifications. Patch and restore a known clean copy, reconcile uncertain attempts and retest before resuming. Report via [private process](../SECURITY.md).
 
 Office conversion is disabled until configured. File preflight and profile settings do not establish an OS sandbox. Block network access, restrict process permissions and test on a disposable machine before enabling any converter. Treat originals, edited outputs, private preview URLs, extracted text, spool artifacts and exported copies as sensitive.
+
+Webhook handlers use provider-specific signatures and server-side reconciliation. Test transactions cannot authorize dispatch. See PAYMENTS.md for replay, uncertainty and manual confirmation procedures.

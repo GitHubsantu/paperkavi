@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,6 +18,19 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="PAPERKAVI_", frozen=True)
     data_dir: Path = Field(default_factory=default_data)
     quota_bytes: int = Field(default=2_000_000_000, ge=1)
+    sandbox: bool = False
+    razor_key: SecretStr | None = None
+    razor_secret: SecretStr | None = None
+    razor_webhook: SecretStr | None = None
+    razor_account: SecretStr | None = None
+    payu_key: SecretStr | None = None
+    payu_salt: SecretStr | None = None
+    payu_return: str | None = Field(
+        default=None, pattern=r"^https://[a-zA-Z0-9.-]+/api/v1/webhooks/payu$"
+    )
+    payu_test_email: SecretStr | None = None
+    payu_test_phone: SecretStr | None = None
+    upi_address: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._-]{2,64}@[a-zA-Z]{2,32}$")
     tesseract: Path | None = None
     soffice: Path | None = None
 

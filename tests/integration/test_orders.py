@@ -244,3 +244,10 @@ def test_private_edits(owner: httpx.Client, client: httpx.Client, server: str) -
     assert owner.get("/admin/download/" + key).content == png()
     assert owner.get("/admin/download/" + selected).content.startswith(b"%PDF-")
     assert client.post("/undo/" + selected, data={"csrf": csrf}).status_code == 404
+
+
+def test_webhooks_closed_by_default(client: httpx.Client) -> None:
+    for provider in ["payu", "razorpay"]:
+        response = client.post("/api/v1/webhooks/" + provider, content=b"event")
+        assert response.status_code == 404 and response.json() == {"error": "disabled"}
+        assert client.post("/api/v1/webhooks/" + provider, content=b"x" * 65537).status_code == 413

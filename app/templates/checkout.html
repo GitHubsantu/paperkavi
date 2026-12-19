@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Test checkout{% endblock %}
+{% block content %}
+<section class="stack">
+  <h1>{{ provider|capitalize }} sandbox</h1>
+  <p>Use only provider test data. Keep the original tracking link. The owner can reconcile this attempt from the order screen.</p>
+  {% if result.fields %}
+  <form method="post" action="{{ result.url }}" target="_blank" rel="noopener noreferrer">
+    {% for name,value in result.fields.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <button class="button">Open test checkout</button>
+  </form>
+  {% else %}<a class="button" target="_blank" rel="noopener noreferrer" href="{{ result.url }}">Open test checkout</a>{% endif %}
+</section>
+{% endblock %}

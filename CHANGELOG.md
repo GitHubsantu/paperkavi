@@ -1,6 +1,10 @@
 # Changes
 
-## Unreleased · Phase 4
+## Unreleased · Phase 5
+
+Added payment ledger, manual refunds, printable receipts, optional QR and sandbox verification for PayU and Razorpay. Requires revision 0005.
+
+## Phase 4
 
 Added manual photo framing, generic and custom sizes, DPI controls, sheet capacity, cutting guides, exact PDF placement and optional local face, eye and background tools.
 

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import FileResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import Engine, select
 from sqlalchemy.exc import SQLAlchemyError
@@ -38,6 +38,10 @@ def mount_portal(
     head: str | None,
     templates: Jinja2Templates,
 ) -> None:
+    from app.payments import providers
+    from app.payments import routes as payment_routes
+
+    adapters = providers.providers(settings)
     write = engine.execution_options(write=True)
     cookie = "pk_owner" if owner else "pk_guest"
     cart = "/admin/walk-in" if owner else "/order"
@@ -101,6 +105,19 @@ def mount_portal(
         if host not in {hostname, f"{hostname}:{request.scope['server'][1]}"}:
             return Response(status_code=400)
         if request.method == "POST":
+            if not owner and request.url.path in (
+                "/api/v1/webhooks/payu",
+                "/api/v1/webhooks/razorpay",
+            ):
+                length = request.headers.get("content-length", "")
+                if (
+                    not length.isdigit()
+                    or len(length) > 6
+                    or int(length) > 65536
+                    or "transfer-encoding" in request.headers
+                ):
+                    return JSONResponse({"error": "invalid_size"}, 413)
+                return await call_next(request)
             if request.headers.get("origin") != "http://" + request.headers.get("host", ""):
                 return Response(status_code=403)
             upload = request.url.path == "/uploads"
@@ -153,6 +170,7 @@ def mount_portal(
     from app.editor import mount_editor
 
     mount_editor(app, engine, settings, owner, view, holder, posted)
+    payment_routes.mount(app, engine, settings, owner, view, holder, posted, adapters)
 
     @app.get("/")
     def home(request: Request) -> Response:
@@ -279,6 +297,13 @@ def mount_portal(
                     request,
                     "detail",
                     order=order,
+                    tracking=tracking,
+                    adapters=list(adapters)
+                    if shop.valid(db, holder(request), False)
+                    and db.get_one(Quote, order.quote_id).holder == holder(request)
+                    else [],
+                    qr_enabled=bool(settings.upi_address),
+                    **payment_routes.context(db, order),
                     collected_ready=all(
                         state == "ready"
                         for state in db.scalars(

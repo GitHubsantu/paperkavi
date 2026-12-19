@@ -165,3 +165,50 @@ class Attempt(Base):
     started: Mapped[int]
     result: Mapped[str]
     reference: Mapped[str] = mapped_column(default="")
+
+
+class Payment(Base):
+    __tablename__ = "payment_attempts"
+    __table_args__ = (
+        UniqueConstraint("provider", "external"),
+        UniqueConstraint("provider", "transaction"),
+        CheckConstraint("amount>0 AND refunded>=0 AND refunded<=amount", name="payment_totals"),
+    )
+    id: Mapped[str] = mapped_column(primary_key=True)
+    order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"), unique=True)
+    provider: Mapped[str]
+    merchant: Mapped[str]
+    amount: Mapped[int]
+    state: Mapped[str]
+    external: Mapped[str | None]
+    transaction: Mapped[str | None]
+    expires: Mapped[int]
+    refunded: Mapped[int] = mapped_column(default=0)
+    created: Mapped[int]
+
+
+class PaymentEvent(Base):
+    __tablename__ = "payment_events"
+    __table_args__ = (UniqueConstraint("provider", "identity"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    payment_id: Mapped[str] = mapped_column(ForeignKey("payment_attempts.id"), index=True)
+    identity: Mapped[str]
+    provider: Mapped[str]
+    status: Mapped[str]
+    received: Mapped[int]
+
+
+class Refund(Base):
+    __tablename__ = "refunds"
+    __table_args__ = (CheckConstraint("amount>0", name="refund_positive"),)
+    id: Mapped[str] = mapped_column(primary_key=True)
+    payment_id: Mapped[str] = mapped_column(ForeignKey("payment_attempts.id"), index=True)
+    amount: Mapped[int]
+    created: Mapped[int]
+
+
+class Receipt(Base):
+    __tablename__ = "receipts"
+    id: Mapped[str] = mapped_column(primary_key=True)
+    payment_id: Mapped[str] = mapped_column(ForeignKey("payment_attempts.id"), unique=True)
+    issued: Mapped[int]

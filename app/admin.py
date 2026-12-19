@@ -11,6 +11,7 @@ from starlette.datastructures import FormData
 
 from app.core.config import Settings
 from app.db.models import Attempt, Line, Login, Order, Printer, PrintJob, Quote, Revision, Shop
+from app.payments.routes import context as payment_context
 from app.portal import fields, go
 from app.printing import queue
 from app.services import orders, shop, storage
@@ -194,6 +195,7 @@ def mount_admin(
                 request,
                 "detail",
                 order=order,
+                **payment_context(db, order),
                 quote=db.get(Quote, order.quote_id),
                 lines=lines,
                 lineage=lineage,

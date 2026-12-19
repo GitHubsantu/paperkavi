@@ -24,7 +24,7 @@ Use HTML GET and form POST with redirects for ordinary browser actions. Require 
 |Customer, guest|POST /quote|revision IDs, service and copies → quote, breakdown in paise, expiry|
 |Customer, guest|POST /orders|quote ID and payment choice → private tracking access|
 |Customer, scoped token|GET /track/{token}|status, pickup code and truthful payment state|
-|Planned Customer, order holder|POST /orders/{order}/payments|provider → checkout attempt|
+|Customer, order holder|POST /orders/{order}/payments|provider → checkout attempt|
 |Owner, local first run|GET and POST /setup|one-time account and settings|
 |Owner, local|GET and POST /login, POST /logout|rotate or revoke cookie|
 |Owner, authenticated|GET /admin, GET /admin/orders/{order}|dashboard and detail|
@@ -32,8 +32,10 @@ Use HTML GET and form POST with redirects for ordinary browser actions. Require 
 |Owner, authenticated|GET /admin/download/{revision}|audited attachment|
 |Owner, authenticated|GET /admin/walk-in, POST /admin/settings|validated form → updated view|
 |Planned Owner, authorized|GET /admin/reports, POST /admin/orders/{order}/replace|summaries and new revision|
-|Planned Edge, signed|POST /api/v1/webhooks/{provider}|raw signed event → durable acknowledgement|
+|Provider, signed|POST /api/v1/webhooks/{provider}|raw signed event → durable acknowledgement|
 |Agent, authenticated IPC only|ping, list, submit|health, capabilities or spool job ID|
+
+Phase 5 local checkout is disabled unless explicitly configured. A customer may start one sandbox attempt with POST /orders/{order}/payments using the original guest session, scoped tracking secret and CSRF. GET /track/{token}/qr shows a manually configured UPI QR. POST /api/v1/webhooks/{provider} accepts signed gateway events only, limited to 64 KiB. POST /admin/payments/{id}/reconcile checks provider state. POST /admin/payments/{id}/refund records an already completed manual refund, with owner confirmation and a unique request key. GET /admin/receipts/{id} shows a printable statement.
 
 Phase 4 uses GET /studio/{key} for the current guest or owner draft image and CSRF-protected POST /studio/{key} for layout calculation, local framing suggestions or rendering a new PDF revision. The studio accepts only generic size and crop parameters. No URL or arbitrary model path is accepted.
 

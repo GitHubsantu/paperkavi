@@ -1,7 +1,7 @@
 # Open limitations
 
 - Local development only. Use synthetic documents. Expired sessions deny access but abandoned drafts and submitted files still require operator cleanup. No scheduled retention worker yet. Parser children share the workstation account.
-- A4 portrait fit only, same daily hours and one owner only. No separate holiday calendar. Manual counter cash or UPI only. No online gateway or public origin. Physical devices are unqualified. Driver-private scaling and N-up settings need operator verification. No automatic spooler monitoring or post-dispatch cancellation. Print artifacts need manual cleanup.
+- A4 portrait fit only, same daily hours and one owner only. No separate holiday calendar. Manual counter cash or UPI only. Sandbox adapters have only mocked transport tests. No live gateway, provider refund initiation or public origin. Physical devices are unqualified. Driver-private scaling and N-up settings need operator verification. No automatic spooler monitoring or post-dispatch cancellation. Print artifacts need manual cleanup.
 - PDF forms, encrypted files and some PDFs with name dictionaries are rejected. The cart and owner list show page one. Use the draft editor to page through the document. Processor limits apply per listener. No guarantee an original is safe to open externally.
 - LibreOffice and Tesseract are optional and absent on the development PC. Conversion, language packs and OS-level network restrictions require independent qualification. Only simple OOXML inputs are candidates. No binary Office or password support. Scan edge detection is heuristic. Always inspect crops.
 - Local filesystem controls depend on correct Windows ACLs and an operator-selected local disk. Mapped shares are unsupported.
