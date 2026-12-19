@@ -4,7 +4,7 @@ import secrets
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Line, Order, Quote, Revision
+from app.db.models import Line, Order, Payment, PrintJob, Quote, Replacement, Revision
 from app.printing.plan import plan
 from app.services.shop import Problem, audit, digest, now, rates, require_open
 
@@ -57,6 +57,18 @@ def quote(
     shop = require_open(db, owner)
     items = draft(db, holder)
     services = rates(db)
+    discount = 0
+    if "discount" in choices:
+        if not owner:
+            raise Problem("Discounts require counter authorization.", 403)
+        from app.services.shop import require
+
+        require(db, holder, True, "refund")
+        choices = dict(choices)
+        raw = choices.pop("discount") or "0"
+        if not raw.isascii() or not raw.isdigit() or len(raw) > 11:
+            raise Problem("Enter a discount in whole paise.", 422)
+        discount = int(raw)
     expected = {prefix + item.id for item in items for prefix in ("copies_", "service_")}
     options = {prefix + item.id for item in items for prefix in ("range_", "nup_", "duplex_")}
     if not items or not expected <= choices.keys() or set(choices) - expected - options:
@@ -95,12 +107,16 @@ def quote(
             )
         )
     invalidate(db, holder)
+    total = sum(line.subtotal for line in lines) - discount
+    if total <= 0:
+        raise Problem("Discount must be less than the order total.", 422)
     result = Quote(
         id=qid,
         holder=holder,
         expires=now() + 600,
         version=shop.version,
-        total=sum(line.subtotal for line in lines),
+        total=total,
+        discount=discount,
     )
     db.add(result)
     db.flush()
@@ -145,11 +161,12 @@ def submit(db: Session, holder: str, owner: bool, qid: str, method: str) -> tupl
     db.add(result)
     if owner:
         audit(db, "walk-in", result.id)
+        if q.discount:
+            audit(db, "discount", result.id)
     return result, token
 
 
 def ready_for_pickup(db: Session, order: Order) -> bool:
-    from app.db.models import PrintJob
 
     states = list(
         db.scalars(
@@ -162,11 +179,66 @@ def ready_for_pickup(db: Session, order: Order) -> bool:
     return bool(states) and all(s == "ready" for s in states)
 
 
+def editable(db: Session, order: Order) -> None:
+    if (
+        order.resolution
+        or order.confirmed
+        or order.collected
+        or db.scalar(select(Payment.id).where(Payment.order_id == order.id))
+        or db.scalar(select(PrintJob.id).join(Line).where(Line.quote_id == order.quote_id))
+    ):
+        raise Problem("Only active orders without payment attempts or print jobs can change.", 409)
+
+
+def replace(db: Session, holder: str, order_id: str, line_id: int, revision_id: str) -> None:
+    from app.services.shop import require
+
+    require(db, holder, True, "work")
+    order = db.get(Order, order_id)
+    line = db.get(Line, line_id)
+    draft_item = db.get(Revision, revision_id)
+    if (
+        not order
+        or not line
+        or line.quote_id != order.quote_id
+        or not draft_item
+        or draft_item.holder != holder
+        or draft_item.archived
+        or draft_item.submitted
+    ):
+        raise Problem()
+    editable(db, order)
+    original = db.get_one(Revision, line.revision_id)
+    if draft_item.pages != original.pages or db.get(Replacement, line.id) is not None:
+        raise Problem(
+            "Replace once with an equal page count. Use a new order for changes to price or pages.",
+            409,
+        )
+    invalidate(db, holder)
+    for item in [draft_item, *lineage(db, draft_item)]:
+        item.submitted = True
+    order.approved = False
+    db.add(Replacement(line_id=line.id, revision_id=revision_id, created=now()))
+    audit(db, "replace", revision_id)
+
+
+def output(db: Session, line: Line) -> str:
+    override = db.get(Replacement, line.id)
+    return override.revision_id if override else line.revision_id
+
+
 def action(db: Session, order_id: str, task: str) -> None:
     order = db.get(Order, order_id)
     if not order:
         raise Problem()
-    if (
+    if order.resolution:
+        raise Problem("This order is closed.", 409)
+    if task in {"reject", "cancel", "correct"}:
+        editable(db, order)
+        order.resolution = task
+        order.resolved = now()
+        order.approved = False
+    elif (
         task == "collect"
         and not order.collected
         and order.approved

@@ -48,3 +48,16 @@ document.addEventListener("click", event => {
 for (const event of ["DOMContentLoaded", "visibilitychange", "htmx:afterSettle", "htmx:sendError", "htmx:responseError"]) {
   document.addEventListener(event, schedule)
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  const bulk = document.querySelector("#bulk")
+  if (!bulk) return
+  bulk.hidden = false
+  bulk.querySelector("button").addEventListener("click", () => {
+    for (const field of ["copies", "service", "nup", "duplex"]) {
+      const [first, ...others] = document.querySelectorAll(`[form="price"][name^="${field}_"]`)
+      for (const control of others) control.value = first.value
+    }
+    bulk.querySelector("p").textContent = "Mode, copies and layout copied. Check each page range before pricing."
+  })
+})

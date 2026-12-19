@@ -10,6 +10,11 @@
 {% block content %}
 <section class="stack" id="status" hx-history="false" aria-live="polite">
   <div><p class="eyebrow">{{ shop.name }} · {{ tr('Pickup code') }}</p><h1>{{ order.pickup }}</h1></div>
+  {% if order.resolution %}
+  <h2>{{ {"correct":"Correction requested","cancel":"Order cancelled","reject":"Order declined"}[order.resolution] }}</h2>
+  <p>Closed without payment. Contact the shop before placing a new order.</p>
+  {% if shop.contact %}<p>{{ shop.contact }}</p>{% endif %}
+  {% else %}
   <h2>{{ tr("Collected" if order.collected else "Ready for pickup" if collected_ready else "Approved for printing" if order.approved else "Awaiting shop approval") }}</h2>
   {% if payment and not manual %}<p class="total">Sandbox · {{ payment.provider|capitalize }} · {{ payment.state }}. No money collected.</p>
   {% elif payment and payment.refunded %}<p>Manual refund · {{ payment.refunded|money }} returned · {{ payment.state }}</p>
@@ -24,8 +29,10 @@
   <a id="refresh" class="link" href="" hx-get="" hx-select="#status" hx-target="#status" hx-swap="outerHTML">{{ tr('Refresh status') }}</a>
   <p id="refresh-error" role="alert" hidden>Cannot refresh right now. The status above may be out of date.</p>
   {% endif %}
+  {% endif %}
   {% include "_lines.html" %}
   {% if owner %}
+  {% if not order.resolution %}
   {% for task,label,prompt,done in [('approve','Approve order','I have reviewed the documents and price.',order.approved),('confirm-payment','Confirm payment','I verified receipt of the full amount in cash or in the shop account.',order.confirmed or payment)] %}
   {% if not done and ('work' if task=='approve' else 'cash') in allowed %}
   <form class="card" action="/admin/orders/{{ order.id }}/{{ task }}" method="post">
@@ -40,7 +47,18 @@
       <button class="button">Confirm pickup</button>
     </form>
   {% endif %}
-  {% if 'work' in allowed %}
+  {% if 'work' in allowed and not payment %}
+  <details class="card">
+    <summary class="cursor-pointer">Close this order</summary>
+    <form action="/admin/orders/{{ order.id }}/correct" method="post">{% include "_csrf.html" %}
+      <p>These actions close the order permanently. The customer can submit a new order.</p>
+      <label><input type="checkbox" required name="confirm" value="yes">I checked that no funds were received or jobs sent.</label>
+      <div class="row"><button class="link">Request correction</button><button class="link" formaction="/admin/orders/{{ order.id }}/reject">Decline order</button><button class="link" formaction="/admin/orders/{{ order.id }}/cancel">Cancel order</button></div>
+    </form>
+  </details>
+  {% endif %}
+  {% endif %}
+  {% if 'work' in allowed and not order.resolution %}
     <form class="card" action="/admin/note/{{ order.id }}" method="post">{% include "_csrf.html" %}
       <label>Internal note (no personal details)<input name="note" maxlength="250" value="{{ order.note }}"></label>
       <button class="link">Save note</button>

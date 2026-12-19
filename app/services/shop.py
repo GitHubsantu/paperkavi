@@ -1,7 +1,7 @@
 import hashlib
 import secrets
 import time
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Self
 from zoneinfo import ZoneInfo
@@ -29,6 +29,7 @@ class Problem(Exception):
 class Preferences(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     name: str = Field(min_length=1, max_length=80)
+    holidays: str = Field(default="", max_length=600)
     contact: str = Field(default="", max_length=100)
     retention: int = Field(default=48, ge=1, le=168)
     paused: bool = False
@@ -46,6 +47,15 @@ class Preferences(BaseModel):
     def valid_shop(self) -> Self:
         if self.opens >= self.closes or not (self.enable_mono or self.enable_colour):
             raise ValueError("Choose a service and valid daily hours")
+        if self.holidays:
+            self.holidays = ",".join(
+                sorted(
+                    {
+                        date.fromisoformat(day.strip()).isoformat()
+                        for day in self.holidays.split(",")
+                    }
+                )
+            )
         return self
 
 
@@ -109,6 +119,7 @@ def configure(
     shop.opens, shop.closes = prefs.opens, prefs.closes
     shop.upi, shop.closed = prefs.upi, prefs.closed
     shop.contact, shop.paused, shop.retention = prefs.contact, prefs.paused, prefs.retention
+    shop.holidays = prefs.holidays
     shop.version += 1
     db.flush()
     if hashed:
@@ -187,7 +198,10 @@ def require(db: Session, holder: str, owner: bool, permission: str = "work") -> 
 def is_open(shop: Shop | None) -> bool:
     if not shop or shop.closed:
         return False
-    clock = datetime.now(ZoneInfo(shop.timezone)).strftime("%H:%M")
+    local = datetime.now(ZoneInfo(shop.timezone))
+    if local.date().isoformat() in (shop.holidays or "").split(","):
+        return False
+    clock = local.strftime("%H:%M")
     return shop.opens <= clock <= shop.closes
 
 

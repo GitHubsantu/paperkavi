@@ -24,6 +24,7 @@ class Shop(Base):
 
     paused: Mapped[bool] = mapped_column(default=False, server_default="0")
     retention: Mapped[int] = mapped_column(default=48, server_default="48")
+    holidays: Mapped[str] = mapped_column(default="", server_default="")
     contact: Mapped[str] = mapped_column(default="", server_default="")
 
 
@@ -99,6 +100,7 @@ class Quote(Base):
     holder: Mapped[str] = mapped_column(ForeignKey("sessions.digest"), index=True)
     version: Mapped[int]
     expires: Mapped[int]
+    discount: Mapped[int] = mapped_column(default=0, server_default="0")
     total: Mapped[int]
 
 
@@ -144,10 +146,19 @@ class Order(Base):
     placed: Mapped[int] = mapped_column(index=True)
     walk_in: Mapped[bool]
     method: Mapped[str]
+    resolution: Mapped[str] = mapped_column(default="", server_default="")
+    resolved: Mapped[int | None]
     collected: Mapped[int | None]
     note: Mapped[str] = mapped_column(default="", server_default="")
     approved: Mapped[bool] = mapped_column(default=False)
     confirmed: Mapped[bool] = mapped_column(default=False)
+
+
+class Replacement(Base):
+    __tablename__ = "replacements"
+    line_id: Mapped[int] = mapped_column(ForeignKey("quote_lines.id"), primary_key=True)
+    revision_id: Mapped[str] = mapped_column(ForeignKey("revisions.id"), unique=True)
+    created: Mapped[int]
 
 
 class Audit(Base):

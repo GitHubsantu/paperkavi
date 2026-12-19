@@ -11,7 +11,7 @@
   {% for order,quote in rows %}
   <a class="card hover:bg-paper" href="/admin/orders/{{ order.id }}">
     <div class="row"><strong>{{ order.pickup }}</strong><strong>{{ quote.total|money }}</strong></div>
-    <p>{{ 'Walk-in' if order.walk_in else 'Customer' }} · {{ 'Collected' if order.collected else 'Approved' if order.approved else 'Awaiting approval' }} · {{ 'Confirmed' if order.confirmed else 'Check payment' }}</p>
+    <p>{{ 'Walk-in' if order.walk_in else 'Customer' }} · {{ {'reject':'Declined','cancel':'Cancelled','correct':'Correction requested'}[order.resolution] if order.resolution else 'Collected' if order.collected else 'Approved' if order.approved else 'Awaiting approval' }} · {{ 'Closed' if order.resolution else 'Confirmed' if order.confirmed else 'Check payment' }}</p>
   </a>
   {% else %}<p class="card">No orders on this page.</p>{% endfor %}
   <div class="row">{% if page>1 %}<a class="link" href="?pickup={{ pickup }}&amp;page={{ page-1 }}">Newer orders</a>{% endif %}

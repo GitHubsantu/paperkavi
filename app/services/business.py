@@ -98,7 +98,10 @@ def report(db: Session, period: str) -> dict[str, int]:
     )
     result["outstanding"] = int(
         db.scalar(
-            select(func.sum(Quote.total)).join(Order).outerjoin(Payment).where(Payment.id.is_(None))
+            select(func.sum(Quote.total))
+            .join(Order)
+            .outerjoin(Payment)
+            .where(Payment.id.is_(None), Order.resolution == "")
         )
         or 0
     )

@@ -33,7 +33,7 @@ def issue(db: Session, payment: Payment) -> None:
 
 
 def confirm(db: Session, order: Order) -> None:
-    if find(db, order) or order.confirmed:
+    if order.resolution or find(db, order) or order.confirmed:
         raise Problem("This order has a payment record. Review it before taking payment.", 409)
     quote = db.get_one(Quote, order.quote_id)
     payment = Payment(
@@ -94,6 +94,7 @@ def begin(
         order = db.get(Order, order_id)
         if (
             not order
+            or order.resolution
             or order.walk_in
             or order.expires <= now()
             or digest(tracking) != order.tracking

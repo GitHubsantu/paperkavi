@@ -10,3 +10,5 @@ This development build is for test documents only. Do not upload identity docume
 6. Collect only when the shop confirms readiness. Ask about payment, receipt and privacy procedures at the counter. A screenshot or payment reference does not confirm receipt of funds.
 
 Unsubmitted guest drafts expire with the one-hour session. The station removes eligible files after collection on its next scheduled cleanup. Ask the shop about pending orders, exported copies, backups, business records and deletion requests.
+
+For multiple files, **Copy first file settings to all** copies mode, quantity, duplex and layout while preserving individual ranges. Review before confirming. A correction request closes the existing order without payment. Contact the shop about the changes before starting a new order.

@@ -199,7 +199,9 @@ def mount_admin(
             if not order:
                 raise Problem()
             lines = orders.lines_for(db, order.quote_id)
+            outputs = {line.id: orders.output(db, line) for line in lines}
             versions = {line.revision_id: db.get_one(Revision, line.revision_id) for line in lines}
+            versions.update({key: db.get_one(Revision, key) for key in outputs.values()})
             lineage = {key: orders.lineage(db, revision) for key, revision in versions.items()}
             sources = [
                 *versions.values(),
@@ -214,6 +216,8 @@ def mount_admin(
                 quote=db.get(Quote, order.quote_id),
                 lines=lines,
                 lineage=lineage,
+                outputs=outputs,
+                drafts=orders.draft(db, holder(request)),
                 purged={key for key, item in versions.items() if item.size == 0},
                 office_sources={
                     item.id for item in sources if json.loads(item.transformation).get("office")

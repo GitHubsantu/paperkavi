@@ -12,4 +12,4 @@ A checkpoint requires working code, passing applicable tests, accurate docs, sta
 |5 Payments|Pushed, automated checks passed, merchant testing pending|Mock and sandbox signatures, mismatch, replay, delayed events, refunds and crash recovery|
 |6 Edge|Pushed, local checks passed, deployment pending|Worker tests, ingress isolation, offline and recovery simulation, Windows startup instructions|
 |7 Operations|Pushed, core checks passed, language review pending|Staff permissions, reconciled reporting, inventory, receipts, i18n and accessibility checks|
-|8 Release|Development bundle tested, release withheld|Installer, backup restore, update rollback, measurements, guides, licences and qualification record|
+|8 Release|Pushed, development bundle tested, release withheld|Installer, backup restore, update rollback, measurements, guides, licences and qualification record|

@@ -1,6 +1,10 @@
 # Changes
 
-## Unreleased · Phase 8
+## Unreleased · Counter follow-up
+
+Migration 0007 adds pre-payment file replacement, corrective and closed order states, holiday exceptions, walk-in discounts and bulk settings.
+
+## Phase 8
 
 Added the Windows station bundle, hourly retention, integrity and backup commands, protected restore, reproducible synthetic benchmark and operator guides. Unpublished development build.
 

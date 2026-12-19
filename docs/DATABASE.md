@@ -53,3 +53,5 @@ Revision 0005 adds Payment per order, append-only PaymentEvent records, uniquely
 Revision 0006 adds staff accounts, optional staff attribution to sessions and audit, shop contact, dispatch pause and retention preferences, collection timestamp and private order note. Entries record idempotent cash services, costs in paise or stock changes in units. Supplies hold manual quantities and thresholds. No stock is automatically deducted.
 
 A collected order keeps quote lines and revision identifiers for accounting. A zero revision size denotes a purged file. Hourly cleanup excludes jobs that have not reached ready. Restore expires sessions, pauses intake and dispatch, cancels unclaimed or preparing jobs and marks dispatching jobs uncertain for manual reconciliation.
+
+Revision 0007 stores holiday dates, discount paise on the immutable quote, closure reason and UTC resolution time, and a replacement mapping with one unique submitted revision per order line. The quoted line always references the original. Workers resolve the mapping when preparing output. Downgrade refuses to discard populated new fields. Restore a paired snapshot instead.

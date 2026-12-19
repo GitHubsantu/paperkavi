@@ -27,6 +27,12 @@
   {% if items %}
   <h2>A4 · Fit to page</h2>
   <p class="note">First-page previews. Choose pages and layout for each file. {{ tr('Copies') }} start on fresh sheets.</p>
+  {% if items|length>1 %}
+  <div id="bulk" hidden>
+    <button type="button" class="link">Copy first file settings to all</button>
+    <p class="note" role="status">Page ranges will stay separate.</p>
+  </div>
+  {% endif %}
   {% for item in items %}
   <article class="card">
     <div class="flex gap-4 items-center">
@@ -51,6 +57,9 @@
     </div>
   </article>
   {% endfor %}
+  {% if owner and 'refund' in allowed %}
+  <label>Walk-in discount in paise<input form="price" name="discount" type="number" min="0" value="0"></label>
+  {% endif %}
   <form id="price" action="/quote" method="post">{% include "_csrf.html" %}<button class="button w-full">{{ tr('Review price') }}</button></form>
   {% endif %}
 </section>

@@ -134,7 +134,7 @@ def cleanup(settings: Settings, apply: bool = False) -> int:
             due = db.scalars(
                 select(Order)
                 .where(
-                    Order.collected <= cutoff,
+                    (Order.collected <= cutoff) | (Order.resolved <= cutoff),
                     Order.quote_id.in_(
                         select(Line.quote_id).join(Revision).where(Revision.size > 0)
                     ),
@@ -144,9 +144,17 @@ def cleanup(settings: Settings, apply: bool = False) -> int:
             for order in due:
                 lines = orders.lines_for(db, order.quote_id)
                 revisions = [db.get_one(Revision, line.revision_id) for line in lines]
-                if not any(item.size for item in revisions) or not orders.ready_for_pickup(
-                    db, order
-                ):
+                revisions.extend(
+                    db.get_one(Revision, orders.output(db, line))
+                    for line in lines
+                    if orders.output(db, line) != line.revision_id
+                )
+                if order.resolution:
+                    if db.scalar(
+                        select(PrintJob.id).join(Line).where(Line.quote_id == order.quote_id)
+                    ):
+                        continue
+                elif not orders.ready_for_pickup(db, order):
                     continue
                 count += 1
                 if apply:

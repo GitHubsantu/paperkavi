@@ -35,3 +35,5 @@ See [documentation](docs/README.md), [architecture](docs/ARCHITECTURE.md), [Wind
 ## Counter operations
 
 Use **Team** to provision individual logins. See the [role matrix](docs/SECURITY.md). **Reports** reconciles manual payments, counter service sales, expenses and refunds in the shop time zone. Stock changes are manual. The customer portal has Hindi and Bengali guidance and key ordering labels. Opt in to watch for pickup on the tracking page.
+
+Revision 0007 adds holiday dates, copying print settings across files, walk-in discounts and order closure. Before payment, staff can attach one equal-page replacement per file. Original files and quoted prices remain available until retention cleanup. See [counter instructions](docs/OWNER_GUIDE.md).

@@ -10,7 +10,7 @@ from starlette.datastructures import FormData
 
 from app.db.models import Audit, Entry, Login, Order, Shop, Staff, Supply
 from app.portal import fields, go
-from app.services import business, shop
+from app.services import business, orders, shop
 from app.services.shop import Problem
 
 
@@ -116,6 +116,15 @@ def mount_operations(
             shop.require(db, holder(request), True, "reports")
             business.record(db, fields(form))
         return go("/admin/reports")
+
+    @app.post("/admin/orders/{key}/replace/{line_id}")
+    def replacement(request: Request, key: str, line_id: int, form: Form) -> Response:
+        data = fields(form)
+        if data.get("confirm") != "yes":
+            raise Problem("Review the replacement and confirm.", 422)
+        with Session(write) as db, db.begin():
+            orders.replace(db, holder(request), key, line_id, data.get("revision", ""))
+        return go("/admin/orders/" + key)
 
     @app.post("/admin/note/{key}")
     def note(request: Request, key: str, form: Form) -> Response:

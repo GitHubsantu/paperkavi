@@ -16,6 +16,7 @@
   <section class="card">
     <h2>Storefront</h2>
     <label>Shop name<input name="name" required maxlength="80" value="{{ shop.name if shop else '' }}"></label>
+    <label>Holiday closures<input name="holidays" maxlength="600" placeholder="YYYY-MM-DD, YYYY-MM-DD" value="{{ shop.holidays if shop else '' }}"></label>
     <label>Public contact<input name="contact" maxlength="100" value="{{ shop.contact if shop else '' }}"></label>
     <label>Keep collected files for this many hours<input name="retention" type="number" min="1" max="168" required value="{{ shop.retention if shop else 48 }}"></label>
     <label><input type="checkbox" name="paused" {% if shop and shop.paused %}checked{% endif %}> Pause new print dispatches</label>

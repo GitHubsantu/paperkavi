@@ -117,6 +117,7 @@ def mount(
                 or not current
                 or not current.upi
                 or not order
+                or order.resolution
                 or order.method != "upi"
                 or order.confirmed
                 or order.walk_in

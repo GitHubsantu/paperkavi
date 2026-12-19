@@ -1,0 +1,21 @@
+{% if outputs[line.id]!=line.revision_id %}
+  <h2>Print replacement</h2>
+  <img src="/admin/preview/{{ outputs[line.id] }}" alt="Replacement file {{ loop.index }} first page" class="max-h-52">
+  <a class="link" href="/admin/download/{{ outputs[line.id] }}">Download replacement</a>
+  <strong>Originally submitted</strong>
+{% elif not order.resolution and not payment %}
+  <details>
+    <summary class="link">Replace file {{ loop.index }}</summary>
+    <p class="note">Upload a revised file in <a class="link" href="/admin/walk-in">New walk-in</a> and return to this order without submitting that draft. Only equal page counts are accepted. Approval will reset.</p>
+    {% for draft in drafts %}
+    <form class="card" method="post" action="/admin/orders/{{ order.id }}/replace/{{ line.id }}">
+      {% include "_csrf.html" %}
+      <input type="hidden" name="revision" value="{{ draft.id }}">
+      <img src="/preview/{{ draft.id }}" alt="Draft {{ loop.index }} first page" class="max-h-52">
+      <a href="/edit/{{ draft.id }}" class="link">Review draft {{ loop.index }} ({{ draft.pages }} pages)</a>
+      <label><input type="checkbox" name="confirm" value="yes" required>I have customer approval and checked all replacement pages and print settings.</label>
+      <button class="button">Use this draft for printing</button>
+    </form>
+    {% endfor %}
+  </details>
+{% endif %}

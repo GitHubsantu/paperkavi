@@ -29,3 +29,5 @@ Use the owner login name owner. Only the owner can create and disable team accou
 |Owner|All functions including team administration|
 
 Remove individual grants at creation. Local OS access to the data folder bypasses browser roles. Use separate OS privileges and lock the counter. CSV contains fixed field names and server-produced numbers only.
+
+Before accepting a replacement, verify all pages, original print parameters and customer consent. Never transfer content between customers. Only an authenticated staff member with file permissions can attach an unsubmitted draft in their own session. Replacements reset approval. Payment attempts and jobs block edits. Walk-in discounts require file and refund permissions.

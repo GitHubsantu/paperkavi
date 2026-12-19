@@ -120,7 +120,9 @@ def claim(engine: Engine, native: bool = False) -> Work | None:
         line = db.get(Line, job.line_id)
         printer = db.get(Printer, job.printer_id)
         assert line and printer
-        revision = db.get(Revision, line.revision_id)
+        from app.services.orders import output
+
+        revision = db.get(Revision, output(db, line))
         assert revision
         if not supports(printer, line):
             job.state = "failed"
