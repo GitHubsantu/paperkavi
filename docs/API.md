@@ -31,7 +31,7 @@ Use HTML GET and form POST with redirects for ordinary browser actions. Require 
 |Owner, authenticated|POST /admin/orders/{order}/approve, POST /admin/orders/{order}/confirm-payment|audited state transition|
 |Owner, authenticated|GET /admin/download/{revision}|audited attachment|
 |Owner, authenticated|GET /admin/walk-in, POST /admin/settings|validated form → updated view|
-|Planned Owner, authorized|GET /admin/reports, POST /admin/orders/{order}/replace|summaries and new revision|
+|Planned Owner, authorized|POST /admin/orders/{order}/replace|new revision|
 |Provider, signed|POST /api/v1/webhooks/{provider}|raw signed event → durable acknowledgement|
 |Agent, authenticated IPC only|ping, list, submit|health, capabilities or spool job ID|
 
@@ -48,3 +48,5 @@ Phase 1 uses an owner listener on localhost port 8001 and a customer listener on
 Example pricing request fields are service_{revision}=mono, copies_{revision}=2 and csrf. Checkout requires quote, method (cash or upi) and csrf. A 3-page document at 200 paise per single-sided print costs 1200 paise before adjustments. Never accept money or page counts from the client.
 
 The optional origin on 127.0.0.1 port 8002 requires a configured Host and X-PK-Origin on every request and exact public HTTPS Origin for form writes. The Worker allows customer routes only. Tunnel failures yield navigation or JSON 503 with Retry-After. See CLOUDFLARE.md.
+
+The owner listener now serves GET and POST /admin/team, GET /admin/reports and /admin/reports.csv with period=today, week or month, POST /admin/entries, POST /admin/note/{id} and POST /admin/orders/{id}/collect. The dashboard accepts a pickup code prefix. Every mutation requires a session and CSRF token. Collection requires explicit confirmation and all lines ready.

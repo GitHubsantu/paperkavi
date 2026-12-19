@@ -1,6 +1,6 @@
 {% if owner and payment %}
-  {% if receipt %}<a class="link" href="/admin/receipts/{{ receipt.id }}">View printable receipt</a>{% endif %}
-  {% if manual and payment.refunded < payment.amount %}
+  {% if receipt and 'cash' in allowed %}<a class="link" href="/admin/receipts/{{ receipt.id }}">View printable receipt</a>{% endif %}
+  {% if 'refund' in allowed and manual and payment.refunded < payment.amount %}
   <details class="card">
     <summary class="cursor-pointer">Record a completed refund</summary>
     <form method="post" class="grid gap-3" action="/admin/payments/{{ payment.id }}/refund">
@@ -11,7 +11,7 @@
       <button class="button">Record refund</button>
     </form>
   </details>
-  {% elif not manual %}
+  {% elif 'refund' in allowed and not manual %}
   <p class="note">Test reference {{ payment.id }}. Check the provider dashboard before taking further action.</p>
   <form method="post" action="/admin/payments/{{ payment.id }}/reconcile">
     {% include "_csrf.html" %}<button class="button">Check sandbox payment</button>

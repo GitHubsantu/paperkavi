@@ -54,6 +54,8 @@ export async function handle(request,env,send=fetch) {
     }
     const cookie = request.headers.get("cookie")?.split(";").map(c=>c.trim()).find(c=>/^__Host-pk_guest=[\w-]+$/.test(c));
     if (cookie) headers.set("cookie",cookie);
+    const language=request.headers.get("cookie")?.split(";").map(c=>c.trim()).find(c=>/^pk_language=(en|hi|bn)$/.test(c));
+    if(language) headers.set("cookie",[cookie,language].filter(Boolean).join("; "));
     headers.set("x-pk-origin",env.ORIGIN_SECRET);
     // A fetch Request keeps its incoming body stream and known length.
     const upstream = new Request(new Request(url,request),{

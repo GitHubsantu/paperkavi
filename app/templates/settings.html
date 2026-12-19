@@ -16,6 +16,10 @@
   <section class="card">
     <h2>Storefront</h2>
     <label>Shop name<input name="name" required maxlength="80" value="{{ shop.name if shop else '' }}"></label>
+    <label>Public contact<input name="contact" maxlength="100" value="{{ shop.contact if shop else '' }}"></label>
+    <label>Keep collected files for this many hours<input name="retention" type="number" min="1" max="168" required value="{{ shop.retention if shop else 48 }}"></label>
+    <label><input type="checkbox" name="paused" {% if shop and shop.paused %}checked{% endif %}> Pause new print dispatches</label>
+    <p class="note">Already claimed or spooled jobs may still print. Stop the physical device in an emergency.</p>
     <label>Pickup instructions<input name="instructions" maxlength="250" value="{{ shop.instructions if shop else '' }}"></label>
     <div class="pair">
       <label>Opens daily<input type="time" name="opens" required value="{{ shop.opens if shop else '09:00' }}"></label>

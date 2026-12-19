@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Team{% endblock %}
+{% block content %}
+<section class="stack">
+  <h1>Team access</h1>
+  <form class="card" method="post">
+    {% include "_csrf.html" %}
+    <label>Staff login<input name="username" required minlength="3" maxlength="32" pattern="[a-z][a-z0-9_\-]{2,31}" autocomplete="off"></label>
+    <label>New password<input name="password" required type="password" minlength="12" maxlength="128" autocomplete="new-password"></label>
+    <label>Role<select name="role">{% for role in ['operator','cashier','manager'] %}<option>{{ role }}</option>{% endfor %}</select></label>
+    <p class="note">Everyone can see order status. Operators handle files and printing. Cashiers confirm payment and pickup. Managers have both roles plus refunds, reports and shop settings.</p>
+    <fieldset><legend>Remove permissions from this role</legend>
+    {% for key,label in [('work','Files and printing'),('cash','Payments and pickup'),('refund','Refunds and reconciliation'),('reports','Books and inventory'),('settings','Shop settings')] %}
+      <label><input name="deny_{{ key }}" type="checkbox">{{ label }}</label>
+    {% endfor %}</fieldset>
+    <label><input type="checkbox" required name="confirm" value="yes">I checked this account’s permissions.</label>
+    <button class="button">Add staff member</button>
+  </form>
+  {% for member in members %}
+    <article class="card"><h2>{{ member.username }} · {{ member.role }}</h2>
+    {% if member.restrictions %}<p>Removed permissions · {{ member.restrictions }}</p>{% endif %}
+    {% if member.enabled %}<form method="post">{% include "_csrf.html" %}
+      <input type="hidden" name="username" value="{{ member.username }}">
+      <label><input name="confirm" required type="checkbox" value="yes">Revoke all sessions for {{ member.username }}</label>
+      <button class="link" name="disable" value="yes">Disable {{ member.username }}</button>
+    </form>{% else %}Disabled{% endif %}</article>
+  {% endfor %}
+  <h2>Recent activity</h2>
+  <ol class="card">{% for event,name in audit %}<li>{{ name or 'Owner / system' }} · {{ event.action }} · {{ event.subject }}</li>{% endfor %}</ol>
+</section>
+{% endblock %}

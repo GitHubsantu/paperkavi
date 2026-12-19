@@ -26,4 +26,8 @@ Use **Preview and edit** to page through a PDF, extract, reorder, rotate, merge 
 
 The **Photo studio** link inside the image editor creates generic photo sheets. Choose framing, dimensions, DPI, spacing and optional guides. Use **Check layout** before exporting. Print the PDF at actual size for measured output. The A4 queue fits to the driver area. See [local model limits](docs/AI_MODELS.md).
 
-See [documentation](docs/README.md), [architecture](docs/ARCHITECTURE.md), [Windows operation](docs/DEPLOYMENT.md), [planned Cloudflare setup](docs/CLOUDFLARE.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [progress](docs/PROGRESS.md). Report non-sensitive issues through GitHub and vulnerabilities [privately](SECURITY.md). No open-source licence has been granted. This is development software.
+See [documentation](docs/README.md), [architecture](docs/ARCHITECTURE.md), [Windows operation](docs/DEPLOYMENT.md), [Cloudflare setup](docs/CLOUDFLARE.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [progress](docs/PROGRESS.md). Report non-sensitive issues through GitHub and vulnerabilities [privately](SECURITY.md). No open-source licence has been granted. This is development software.
+
+## Counter operations
+
+Use **Team** to provision individual logins. See the [role matrix](docs/SECURITY.md). **Reports** reconciles manual payments, counter service sales, expenses and refunds in the shop time zone. Stock changes are manual. The customer portal has Hindi and Bengali guidance and key ordering labels. Opt in to watch for pickup on the tracking page.

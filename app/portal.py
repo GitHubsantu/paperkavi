@@ -17,8 +17,9 @@ from starlette.middleware.base import RequestResponseEndpoint
 
 from app.core.config import Settings
 from app.db.engine import ready
-from app.db.models import Line, Order, PrintJob, Quote, Revision, Shop
+from app.db.models import Order, Quote, Revision, Shop
 from app.services import orders, shop, storage
+from app.services.i18n import translate
 from app.services.shop import Problem
 
 
@@ -75,19 +76,35 @@ def mount_portal(
     def view(
         request: Request, name: str, status: int = 200, secret: str | None = None, **context: Any
     ) -> Response:
+        language = request.query_params.get("lang", request.cookies.get("pk_language", "en"))
+        if owner or language not in {"en", "hi", "bn"}:
+            language = "en"
+        allowed = set()
+        if owner and context.get("shop"):
+            with Session(engine) as auth_db:
+                allowed = shop.permissions(auth_db, holder(request))
         csrf = shop.digest("csrf:" + (secret or token(request)))
-        return templates.TemplateResponse(
+        result = templates.TemplateResponse(
             request=request,
             name=name + ".html",
             status_code=status,
             context={
+                "language": language,
+                "tr": lambda text: translate(text, language),
                 "owner": owner,
+                "allowed": allowed,
                 "csrf": csrf,
                 "cart": cart,
                 "labels": shop.SERVICES,
                 **context,
             },
         )
+
+        if not owner and "lang" in request.query_params:
+            result.set_cookie(
+                "pk_language", language, secure=origin, samesite="strict", httponly=True
+            )
+        return result
 
     @app.exception_handler(Problem)
     async def problem(request: Request, exc: Problem) -> Response:
@@ -221,6 +238,8 @@ def mount_portal(
                 if owner:
                     raise Problem("Sign in to enter a walk-in order.", 401)
                 secret = shop.create_login(db, False)
+            if owner:
+                shop.require(db, holder(request), True)
             response = view(
                 request,
                 "cart",
@@ -330,15 +349,7 @@ def mount_portal(
                     else [],
                     qr_enabled=bool(settings.upi_address),
                     **payment_routes.context(db, order),
-                    collected_ready=all(
-                        state == "ready"
-                        for state in db.scalars(
-                            select(PrintJob.state)
-                            .select_from(Line)
-                            .outerjoin(PrintJob, PrintJob.line_id == Line.id)
-                            .where(Line.quote_id == order.quote_id)
-                        )
-                    ),
+                    collected_ready=orders.ready_for_pickup(db, order),
                     quote=db.get(Quote, order.quote_id),
                     lines=orders.lines_for(db, order.quote_id),
                     shop=db.get(Shop, 1),

@@ -23,3 +23,5 @@ The owner can check a pending attempt from its order. Compare provider reference
 ## Qualification outstanding
 
 Local automated tests mock HTTPS responses and exercise the actual parsers and storage transactions. No merchant credentials, public callbacks, actual checkout, UPI device or money transfer was tested. Before external qualification confirm domain ownership, provider test access, network isolation and supported callback shapes. Run duplicate, amount mismatch, crash and delayed-event drills before considering production. No claims of gateway pricing, tax or regulatory compliance.
+
+Reports count gross cash and UPI by receipt issue time, subtract manual refunds by return time and include other recorded cash service sales. Estimates deduct recorded costs only. The period starts at local midnight, Monday or the first of the month. All-date unpaid totals count orders without any attempt. Sandbox orders and previously paid orders with a refund are excluded from that balance.

@@ -9,28 +9,43 @@
 {% block title %}Order status{% endblock %}
 {% block content %}
 <section class="stack" id="status" hx-history="false" aria-live="polite">
-  <div><p class="eyebrow">{{ shop.name }} · Pickup code</p><h1>{{ order.pickup }}</h1></div>
-  <h2>{{ "Ready for pickup" if collected_ready else "Approved for printing" if order.approved else "Awaiting shop approval" }}</h2>
-  {% if payment and not manual %}<p class="total">Sandbox ? {{ payment.provider|capitalize }} ? {{ payment.state }}. No money collected.</p>
-  {% elif payment and payment.refunded %}<p>Manual refund ? {{ payment.refunded|money }} returned ? {{ payment.state }}</p>
+  <div><p class="eyebrow">{{ shop.name }} · {{ tr('Pickup code') }}</p><h1>{{ order.pickup }}</h1></div>
+  <h2>{{ tr("Collected" if order.collected else "Ready for pickup" if collected_ready else "Approved for printing" if order.approved else "Awaiting shop approval") }}</h2>
+  {% if payment and not manual %}<p class="total">Sandbox · {{ payment.provider|capitalize }} · {{ payment.state }}. No money collected.</p>
+  {% elif payment and payment.refunded %}<p>Manual refund · {{ payment.refunded|money }} returned · {{ payment.state }}</p>
   {% else %}<p>{{ "Manually confirmed" if order.confirmed else "Unpaid" }} · {{ order.method|upper }} at the counter</p>{% endif %}
   {% include "_payment.html" %}
   {% if not owner %}
   <p>{{ shop.instructions }}</p>
   <p class="note">Keep this private link to check your order for seven days. The pickup code alone cannot open it.</p>
-  <a class="link" href="" hx-get="" hx-select="#status" hx-target="#status" hx-swap="outerHTML">Refresh status</a>
+  {% if not order.collected and not collected_ready %}
+  <button type="button" id="watch" class="link" hidden aria-pressed="false">Watch for pickup on this page</button>
+  {% endif %}
+  <a id="refresh" class="link" href="" hx-get="" hx-select="#status" hx-target="#status" hx-swap="outerHTML">{{ tr('Refresh status') }}</a>
   <p id="refresh-error" role="alert" hidden>Cannot refresh right now. The status above may be out of date.</p>
   {% endif %}
   {% include "_lines.html" %}
   {% if owner %}
   {% for task,label,prompt,done in [('approve','Approve order','I have reviewed the documents and price.',order.approved),('confirm-payment','Confirm payment','I verified receipt of the full amount in cash or in the shop account.',order.confirmed or payment)] %}
-  {% if not done %}
+  {% if not done and ('work' if task=='approve' else 'cash') in allowed %}
   <form class="card" action="/admin/orders/{{ order.id }}/{{ task }}" method="post">
     {% include "_csrf.html" %}
     <label><input required type="checkbox" name="confirm" value="yes">{{ prompt }}</label>
     <button class="button">{{ label }}</button>
   </form>
   {% endif %}{% endfor %}
+  {% if 'cash' in allowed and collected_ready and not order.collected and order.confirmed %}
+    <form class="card" action="/admin/orders/{{ order.id }}/collect" method="post">{% include "_csrf.html" %}
+      <label><input type="checkbox" name="confirm" required value="yes">I checked the code and handed over all files.</label>
+      <button class="button">Confirm pickup</button>
+    </form>
+  {% endif %}
+  {% if 'work' in allowed %}
+    <form class="card" action="/admin/note/{{ order.id }}" method="post">{% include "_csrf.html" %}
+      <label>Internal note (no personal details)<input name="note" maxlength="250" value="{{ order.note }}"></label>
+      <button class="link">Save note</button>
+    </form>
+  {% endif %}
   {% endif %}
 </section>
 {% endblock %}

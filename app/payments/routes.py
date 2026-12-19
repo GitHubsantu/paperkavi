@@ -62,14 +62,14 @@ def mount(
             ):
                 raise Problem("Confirm the completed refund and enter paise.", 422)
             with Session(write) as db, db.begin():
-                shop.require(db, holder(request), True)
+                shop.require(db, holder(request), True, "refund")
                 order_id = ledger.refund(db, key, data.get("request", ""), int(value))
             return go("/admin/orders/" + order_id)
 
         @app.post("/admin/payments/{key}/reconcile")
         def verify(request: Request, key: str, form: Form) -> Response:
             with Session(engine) as db:
-                shop.require(db, holder(request), True)
+                shop.require(db, holder(request), True, "refund")
                 payment = db.get(Payment, key)
                 if not payment or payment.provider not in adapters:
                     raise Problem()
@@ -83,7 +83,7 @@ def mount(
         @app.get("/admin/receipts/{key}")
         def receipt(request: Request, key: str) -> Response:
             with Session(engine) as db:
-                shop.require(db, holder(request), True)
+                shop.require(db, holder(request), True, "cash")
                 record = db.get(Receipt, key)
                 if not record:
                     raise Problem()

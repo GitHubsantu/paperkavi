@@ -101,6 +101,8 @@ def test_order(admin: str, server: str, migrated: Settings, tmp_path: Path) -> N
         buyer.get_by_text("Confirm order").click()
         expect(buyer.get_by_text("Awaiting shop approval")).to_be_visible()
         assert "/track/" in buyer.url
+        buyer.get_by_role("button", name="Watch for pickup on this page").click()
+        buyer.get_by_role("button", name="Stop watching for pickup").click()
         code = buyer.locator("h1").inner_text()
         seller.reload()
         seller.get_by_text(code).click()
@@ -146,5 +148,28 @@ def test_order(admin: str, server: str, migrated: Settings, tmp_path: Path) -> N
         seller.get_by_text("Confirm order").click()
         expect(seller.get_by_text("Unpaid · CASH", exact=False)).to_be_visible()
         assert "/admin/orders/" in seller.url
+        seller.set_viewport_size({"width": 375, "height": 820})
+        seller.get_by_role("link", name="Reports").click()
+        expect(seller.get_by_role("heading", name="Books and stock")).to_be_visible()
+        shot(seller, "books")
+        seller.get_by_label("Description").fill("Binding")
+        seller.get_by_label("Amount in paise").fill("350")
+        seller.get_by_label("I verified this transaction").check()
+        seller.get_by_text("Save entry").click()
+        expect(seller.get_by_text("Expense \u00b7 Binding")).to_be_visible()
+        seller.get_by_role("link", name="Team", exact=True).click()
+        expect(seller.get_by_label("Staff login")).to_be_visible()
+        assert seller.locator("input:not([type=hidden]):not(label input)").count() == 0
+        seller.keyboard.press("Tab")
+        assert seller.evaluate("document.activeElement.matches(':focus-visible')")
+        buyer.goto(server + "/?lang=bn")
+        expect(
+            buyer.get_by_role(
+                "link",
+                name="\u09aa\u09cd\u09b0\u09bf\u09a8\u09cd\u099f \u0985\u09b0\u09cd\u09a1\u09be\u09b0 \u09b6\u09c1\u09b0\u09c1 \u0995\u09b0\u09c1\u09a8",
+            )
+        ).to_be_visible()
+        buyer.goto(server + "/order?lang=hi")
+        expect(buyer.locator('aside[lang="hi"]')).to_be_visible()
         assert not errors
         browser.close()

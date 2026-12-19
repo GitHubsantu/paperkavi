@@ -27,3 +27,5 @@ tests/unit/test_photo.py validates decimal units, grid bounds, synthetic face pl
 With a private .NET SDK, set DOTNET_ROOT to its installation directory and prepend that directory to PATH before running Python tests so spawned agents can find the runtime. Run python -m pytest tests/integration/test_payments.py for offline payment fixtures. The browser counter flow covers receipts and recorded refunds. See PAYMENTS.md for external checks.
 
 Run npm run edge:test and npm run edge:check after npm ci --ignore-scripts. Verify issuer, Host, secret, CSRF and cookie restrictions with python -m pytest tests/integration/test_origin.py. Use CLOUDFLARE.md for the deployment smoke matrix.
+
+Phase 7 checks in test_operations cover the role matrix, revocation, audit, duplicate entries, nonnegative stock, confirmed pickup, dispatch pause, reconciliation and CSV exclusion of user text. Browser checks cover keyboard focus, labels, translations and 375 px reporting. Human language review and a full accessibility audit remain pending.

@@ -30,3 +30,5 @@ Device qualification is pending. With a test workstation and approval, use the w
 The native adapter rechecks the device, fixes A4 portrait, colour and supported duplex, renders the prepared sides via Windows GDI and records the StartDoc job identifier. Copies and padding are expanded only by the agent. StartDoc and EndDoc indicate spool submission. Inspect paper and the Windows queue separately. No reliable live jam, toner or completion telemetry yet.
 
 Record OS, printer model and driver version. Use synthetic numbered pages to check margins, scale, colour, both binding edges, N-up, blank backs, copy boundaries, jam, offline device, cancellation and restart around dispatch. Compare the saved artifact with output and journal. Verify no duplicate. Do not qualify a device until this passes.
+
+During an emergency check Pause new print dispatches in Settings. Claimed jobs can finish. Stop the physical device or manage its Windows queue as appropriate. Confirm pickup only after every job has been marked ready and full payment is recorded. Simulations cannot satisfy pickup.

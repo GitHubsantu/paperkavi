@@ -15,14 +15,15 @@
   <header class="wrap flex flex-wrap items-center justify-between gap-4 py-6">
     <a href="/"><img width="158" height="35" src="/static/brand/logo.svg" alt="PaperKavi"></a>
     {% if owner %}
-    <nav aria-label="Shop owner" class="flex gap-3 items-center">
+    <nav aria-label="Shop team" class="flex flex-wrap gap-3 items-center print:hidden">
       {% if shop %}
-      <a class="link" href="/admin">Orders</a><a class="link" href="/admin/printers">Printers</a><a class="link" href="/admin/settings">Settings</a>
+      <a class="link" href="/admin">Orders</a>{% for key,path,label in [('work','printers','Printers'),('reports','reports','Reports'),('settings','settings','Settings'),('staff','team','Team')] %}{% if key in allowed %}<a class="link" href="/admin/{{ path }}">{{ label }}</a>{% endif %}{% endfor %}
       <form method="post" action="/logout">{% include "_csrf.html" %}<button class="link">Sign out</button></form>
       {% else %}<strong>Owner</strong>{% endif %}
     </nav>{% endif %}
   </header>
-  <main class="wrap flex-1 grid items-center py-6">{% block content %}{% endblock %}</main>
+  <main class="wrap flex-1 grid items-center py-6">{% if not owner and language!="en" %}{% include "_translation.html" %}{% endif %}{% block content %}{% endblock %}</main>
+  {% if not owner %}<nav class="wrap flex flex-wrap gap-4" aria-label="Language"><a class="link" href="/?lang=en">English</a><a class="link" lang="hi" href="/?lang=hi">हिन्दी</a><a class="link" lang="bn" href="/?lang=bn">বাংলা</a></nav>{% endif %}
   <footer class="wrap border-t border-slate-200 py-6 text-sm text-slate-600">Smart Print. Simple Life.</footer>
 </body>
 </html>

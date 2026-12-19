@@ -15,3 +15,17 @@ Office conversion is disabled until configured. File preflight and profile setti
 Webhook handlers use provider-specific signatures and server-side reconciliation. Test transactions cannot authorize dispatch. See PAYMENTS.md for replay, uncertainty and manual confirmation procedures.
 
 The optional tunnel uses an independently configured origin with no admin router. All three listeners disable proxy headers. Protect the entire tunnel path, disable sensitive logs, rotate the shared header and test both hostnames following CLOUDFLARE.md.
+
+## Staff
+
+Use the owner login name owner. Only the owner can create and disable team accounts. Disable a departing staff member immediately. This expires existing sessions. Provision a new login for replacement access. Audit entries record staff identity separately from the owning shop. System activity without a staff ID is grouped with the owner.
+
+|Role|Access|
+|---|---|
+|All staff|Order status and price|
+|Operator|Walk-ins, notes, files, approvals and queue|
+|Cashier|Payment confirmation, receipts and pickup|
+|Manager|Both roles, refunds, reconciliation, stock, reports and settings|
+|Owner|All functions including team administration|
+
+Remove individual grants at creation. Local OS access to the data folder bypasses browser roles. Use separate OS privileges and lock the counter. CSV contains fixed field names and server-produced numbers only.

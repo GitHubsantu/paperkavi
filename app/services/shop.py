@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.db.models import Audit, Login, Owner, Service, Shop
+from app.db.models import Audit, Login, Owner, Service, Shop, Staff
 
 SERVICES = {"mono": "Black & white", "colour": "Full colour"}
 PASSWORD = PasswordHasher()
@@ -29,6 +29,9 @@ class Problem(Exception):
 class Preferences(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     name: str = Field(min_length=1, max_length=80)
+    contact: str = Field(default="", max_length=100)
+    retention: int = Field(default=48, ge=1, le=168)
+    paused: bool = False
     instructions: str = Field(default="", max_length=250)
     opens: str = Field(pattern=CLOCK)
     closes: str = Field(pattern=CLOCK)
@@ -55,7 +58,9 @@ def digest(value: str) -> str:
 
 
 def audit(db: Session, action: str, subject: str) -> None:
-    db.add(Audit(actor=1, action=action, subject=subject, at=now()))
+    db.add(
+        Audit(actor=1, staff_id=db.info.get("staff_id"), action=action, subject=subject, at=now())
+    )
 
 
 def code_path(settings: Settings) -> Path:
@@ -73,14 +78,20 @@ def issue_code(settings: Settings) -> None:
             pass
 
 
-def authenticate(db: Session, password: str) -> None:
-    owner = db.get(Owner, 1)
+def authenticate(db: Session, password: str, username: str = "owner") -> int | None:
+    owner: Owner | Staff | None = (
+        db.get(Owner, 1)
+        if username == "owner"
+        else db.scalar(select(Staff).where(Staff.username == username, Staff.enabled))
+    )
     if not owner or not 1 <= len(password) <= 128:
         raise Problem("Sign-in failed.", 401)
     try:
         PASSWORD.verify(owner.password, password)
     except VerificationError as exc:
         raise Problem("Sign-in failed.", 401) from exc
+
+    return owner.id if isinstance(owner, Staff) else None
 
 
 def configure(
@@ -97,6 +108,7 @@ def configure(
     shop.name, shop.instructions = prefs.name, prefs.instructions
     shop.opens, shop.closes = prefs.opens, prefs.closes
     shop.upi, shop.closed = prefs.upi, prefs.closed
+    shop.contact, shop.paused, shop.retention = prefs.contact, prefs.paused, prefs.retention
     shop.version += 1
     db.flush()
     if hashed:
@@ -125,11 +137,12 @@ def setup_password(settings: Settings, code: str, password: str) -> str:
     return PASSWORD.hash(password)
 
 
-def create_login(db: Session, owner: bool) -> str:
+def create_login(db: Session, owner: bool, staff_id: int | None = None) -> str:
     token = secrets.token_urlsafe(32)
     db.add(
         Login(
             digest=digest(token),
+            staff_id=staff_id,
             owner_id=1 if owner else None,
             expires=now() + (28800 if owner else 3600),
         )
@@ -142,9 +155,33 @@ def valid(db: Session, holder: str, owner: bool) -> bool:
     return bool(login and login.expires > now() and (login.owner_id == 1) == owner)
 
 
-def require(db: Session, holder: str, owner: bool) -> None:
+ROLES = {
+    "owner": {"read", "work", "cash", "refund", "reports", "settings", "staff"},
+    "manager": {"read", "work", "cash", "refund", "reports", "settings"},
+    "operator": {"read", "work"},
+    "cashier": {"read", "cash"},
+}
+
+
+def permissions(db: Session, holder: str) -> set[str]:
+    if not valid(db, holder, True):
+        return set()
+    login = db.get_one(Login, holder)
+    db.info["staff_id"] = login.staff_id
+    if login.staff_id is None:
+        return ROLES["owner"]
+    member = db.get(Staff, login.staff_id)
+    if not member or not member.enabled or member.role == "owner":
+        return set()
+    return ROLES.get(member.role, set()).difference(member.restrictions.split(","))
+
+
+def require(db: Session, holder: str, owner: bool, permission: str = "work") -> None:
     if not valid(db, holder, owner):
         raise Problem("Your session expired. Please start again.", 401)
+
+    if owner and permission not in permissions(db, holder):
+        raise Problem("This action needs a different staff permission.", 403)
 
 
 def is_open(shop: Shop | None) -> bool:

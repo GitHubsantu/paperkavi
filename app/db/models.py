@@ -22,6 +22,36 @@ class Shop(Base):
     version: Mapped[int] = mapped_column(default=1, server_default="1")
     instructions: Mapped[str] = mapped_column(default="", server_default="")
 
+    paused: Mapped[bool] = mapped_column(default=False, server_default="0")
+    retention: Mapped[int] = mapped_column(default=48, server_default="48")
+    contact: Mapped[str] = mapped_column(default="", server_default="")
+
+
+class Staff(Base):
+    __tablename__ = "staff"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(unique=True)
+    role: Mapped[str]
+    password: Mapped[str]
+    enabled: Mapped[bool] = mapped_column(default=True)
+    restrictions: Mapped[str] = mapped_column(default="")
+
+
+class Entry(Base):
+    __tablename__ = "entries"
+    id: Mapped[str] = mapped_column(primary_key=True)
+    kind: Mapped[str]
+    label: Mapped[str]
+    amount: Mapped[int]
+    created: Mapped[int] = mapped_column(index=True)
+
+
+class Supply(Base):
+    __tablename__ = "supplies"
+    item: Mapped[str] = mapped_column(primary_key=True)
+    count: Mapped[int] = mapped_column(default=0)
+    minimum: Mapped[int] = mapped_column(default=0)
+
 
 class Owner(Base):
     __tablename__ = "owners"
@@ -32,6 +62,7 @@ class Owner(Base):
 class Login(Base):
     __tablename__ = "sessions"
     digest: Mapped[str] = mapped_column(primary_key=True)
+    staff_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
     owner_id: Mapped[int | None] = mapped_column(ForeignKey("owners.id"))
     expires: Mapped[int] = mapped_column(index=True)
 
@@ -113,6 +144,8 @@ class Order(Base):
     placed: Mapped[int] = mapped_column(index=True)
     walk_in: Mapped[bool]
     method: Mapped[str]
+    collected: Mapped[int | None]
+    note: Mapped[str] = mapped_column(default="", server_default="")
     approved: Mapped[bool] = mapped_column(default=False)
     confirmed: Mapped[bool] = mapped_column(default=False)
 
@@ -120,6 +153,7 @@ class Order(Base):
 class Audit(Base):
     __tablename__ = "audit"
     id: Mapped[int] = mapped_column(primary_key=True)
+    staff_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
     actor: Mapped[int] = mapped_column(ForeignKey("owners.id"))
     action: Mapped[str]
     subject: Mapped[str]

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Books and stock{% endblock %}
+{% block content %}
+<section class="stack">
+  <div><p class="eyebrow">{{ shop.name }} · {{ shop.timezone }}</p><h1>Books and stock</h1></div>
+  <nav class="row" aria-label="Reporting period">
+    {% for key,label in [('today','Today'),('week','This week'),('month','This month')] %}
+      <a class="{{ 'button' if period==key else 'link' }}" href="?period={{ key }}" {% if key==period %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    <a class="link" href="/admin/reports.csv?period={{ period }}">Export totals</a>
+  </nav>
+  <div class="pair">
+    <div class="total">Net received<br>{{ report.net|money }}</div>
+    <div class="total">Estimated profit<br>{{ report.estimate|money }}</div>
+  </div>
+  <dl class="card">
+    {% for key,label in [('cash','Print receipts · cash'),('upi','Print receipts · UPI'),('service','Other cash services'),('refunds','Refunds returned'),('expense','Recorded costs'),('outstanding','Unpaid orders · all dates')] %}
+    <div class="row"><dt>{{ label }}</dt><dd class="font-bold">{{ report[key]|money }}</dd></div>
+    {% endfor %}
+  </dl>
+  <p class="note">{{ report.orders }} new orders · {{ report.sides }} sides and {{ report.sheets }} sheets estimated from collected jobs. Profit excludes unrecorded costs. Test payments are excluded.</p>
+  <form class="card" method="post" action="/admin/entries">
+    {% include "_csrf.html" %}<input type="hidden" name="key" value="{{ entry_key }}">
+    <h2>Counter entry</h2>
+    <label>Type<select name="kind"><option value="expense">Expense</option><option value="service">Other cash service</option></select></label>
+    <label>Description<input required name="label" maxlength="80" placeholder="Binding, lamination or supplies"></label>
+    <label>Amount in paise<input required type="number" min="1" max="9999999999" name="amount"></label>
+    <label><input name="confirm" value="yes" type="checkbox" required>I verified this transaction.</label>
+    <button class="button">Save entry</button>
+  </form>
+  <section class="card">
+    <h2>Inventory</h2>
+    {% for stock in supplies %}<div class="row"><strong>{{ stock.item }}</strong><span>{{ stock.count }} {% if stock.count<=stock.minimum %}· Low stock{% endif %}</span></div>{% endfor %}
+    <p class="note">Counts are manual. Record consumption as a negative change.</p>
+    <form class="grid gap-3" method="post" action="/admin/entries">
+      {% include "_csrf.html" %}<input type="hidden" name="kind" value="stock"><input name="key" type="hidden" value="{{ stock_key }}">
+      <label>Supply<select name="label">{% for stock in supplies %}<option>{{ stock.item }}</option>{% endfor %}</select></label>
+      <div class="pair"><label>Change in units<input type="number" name="amount" required></label>
+      <label>Warn at or below<input required type="number" name="minimum" min="0" max="99999999"></label></div>
+      <label><input name="confirm" value="yes" type="checkbox" required>I checked the count and warning level.</label>
+      <button class="button">Update inventory</button>
+    </form>
+  </section>
+  <h2>Last 20 entries · all dates</h2>
+  {% for item in entries %}<div class="row"><span>{{ item.kind|capitalize }} · {{ item.label }}</span><strong>{{ item.amount if item.kind=='stock' else item.amount|money }}</strong></div>{% endfor %}
+</section>
+{% endblock %}

@@ -39,6 +39,9 @@ def mount_admin(
 ) -> None:
     import secrets
 
+    from app.operations import mount_operations
+
+    mount_operations(app, engine, view, holder, posted)
     write = engine.execution_options(write=True)
     Form = Annotated[FormData, Depends(posted)]
 
@@ -81,20 +84,26 @@ def mount_admin(
     @app.post("/login")
     def login(request: Request, form: Form) -> Response:
         with Session(engine) as db:
-            shop.authenticate(db, fields(form).get("password", ""))
+            data = fields(form)
+            staff_id = shop.authenticate(
+                db,
+                data.get("password", ""),
+                data.get("username", "owner").strip().lower() or "owner",
+            )
         with Session(write) as db, db.begin():
-            session = shop.create_login(db, True)
-            shop.audit(db, "login", "owner")
+            db.info["staff_id"] = staff_id
+            session = shop.create_login(db, True, staff_id)
+            shop.audit(db, "login", "staff" if staff_id else "owner")
         return set_cookie(go("/admin"), session)
 
     @app.post("/logout")
     def logout(request: Request, form: Form) -> Response:
         with Session(write) as db, db.begin():
-            shop.require(db, holder(request), True)
+            shop.require(db, holder(request), True, "read")
             login = db.get(Login, holder(request))
             assert login
             login.expires = 0
-            shop.audit(db, "logout", "owner")
+            shop.audit(db, "logout", "staff" if login.staff_id else "owner")
         response = go("/login")
         response.delete_cookie("pk_owner")
         return response
@@ -102,7 +111,7 @@ def mount_admin(
     @app.get("/admin/settings")
     def settings_form(request: Request) -> Response:
         with Session(engine) as db:
-            shop.require(db, holder(request), True)
+            shop.require(db, holder(request), True, "settings")
             return view(
                 request, "settings", shop=db.get(Shop, 1), setup=False, rates=shop.rates(db, True)
             )
@@ -110,18 +119,22 @@ def mount_admin(
     @app.post("/admin/settings")
     def save(request: Request, form: Form) -> Response:
         with Session(write) as db, db.begin():
-            shop.require(db, holder(request), True)
+            shop.require(db, holder(request), True, "settings")
             shop.configure(db, settings, prefs(fields(form)))
         return go("/admin")
 
     @app.get("/admin")
-    def dashboard(request: Request, page: int = 1) -> Response:
+    def dashboard(request: Request, page: int = 1, pickup: str = "") -> Response:
         if not 1 <= page <= 1000000:
             raise Problem()
         with Session(engine) as db:
-            shop.require(db, holder(request), True)
+            shop.require(db, holder(request), True, "read")
+            pickup = pickup.strip().upper()
+            if pickup and (not pickup.isalnum() or len(pickup) > 10):
+                raise Problem("Check your pickup code.", 422)
             rows = db.execute(
                 select(Order, Quote)
+                .where(Order.pickup.startswith(pickup))
                 .join(Quote)
                 .order_by(Order.placed.desc(), Order.id)
                 .offset(25 * (page - 1))
@@ -133,6 +146,7 @@ def mount_admin(
                 "dashboard",
                 shop=current,
                 opened=shop.is_open(current),
+                pickup=pickup,
                 rows=rows[:25],
                 page=page,
                 more=len(rows) > 25,
@@ -180,7 +194,7 @@ def mount_admin(
     @app.get("/admin/orders/{key}")
     def detail(request: Request, key: str) -> Response:
         with Session(engine) as db:
-            shop.require(db, holder(request), True)
+            shop.require(db, holder(request), True, "read")
             order = db.get(Order, key)
             if not order:
                 raise Problem()
@@ -195,6 +209,7 @@ def mount_admin(
                 request,
                 "detail",
                 order=order,
+                collected_ready=orders.ready_for_pickup(db, order),
                 **payment_context(db, order),
                 quote=db.get(Quote, order.quote_id),
                 lines=lines,
@@ -227,7 +242,12 @@ def mount_admin(
         if fields(form) != {"confirm": "yes"}:
             raise Problem("Confirm this action first.", 422)
         with Session(write) as db, db.begin():
-            shop.require(db, holder(request), True)
+            shop.require(
+                db,
+                holder(request),
+                True,
+                "cash" if task in {"confirm-payment", "collect"} else "work",
+            )
             orders.action(db, key, task)
         return go("/admin/orders/" + key)
 

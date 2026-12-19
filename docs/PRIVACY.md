@@ -9,3 +9,5 @@ Edits retain original sources and intermediate versions. Undo deletes the unused
 Photo suggestions use local detection only after explicit action. No identity matching or outbound transmission. Only the selected layout, crop and processing options are saved with the revision. Do not use real customer photographs during development.
 
 Payment records and receipts contain order and provider references. Treat them as private business records. Never export gateway payloads. Sandbox verification contacts the selected provider only when enabled. Use synthetic buyer contact data.
+
+Internal notes and counter descriptions must not contain customer details. The watch button enables status refresh only on the active page with a bounded interval. No external notification service is connected.

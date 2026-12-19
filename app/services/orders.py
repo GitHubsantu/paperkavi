@@ -10,7 +10,7 @@ from app.services.shop import Problem, audit, digest, now, rates, require_open
 
 
 def money(paise: int) -> str:
-    return f"₹{paise // 100:,}.{paise % 100:02}"
+    return ("-" if paise < 0 else "") + f"₹{abs(paise) // 100:,}.{abs(paise) % 100:02}"
 
 
 def lineage(db: Session, item: Revision) -> list[Revision]:
@@ -148,11 +148,33 @@ def submit(db: Session, holder: str, owner: bool, qid: str, method: str) -> tupl
     return result, token
 
 
+def ready_for_pickup(db: Session, order: Order) -> bool:
+    from app.db.models import PrintJob
+
+    states = list(
+        db.scalars(
+            select(PrintJob.state)
+            .select_from(Line)
+            .outerjoin(PrintJob, PrintJob.line_id == Line.id)
+            .where(Line.quote_id == order.quote_id)
+        )
+    )
+    return bool(states) and all(s == "ready" for s in states)
+
+
 def action(db: Session, order_id: str, task: str) -> None:
     order = db.get(Order, order_id)
     if not order:
         raise Problem()
-    if task == "approve" and not order.approved:
+    if (
+        task == "collect"
+        and not order.collected
+        and order.approved
+        and order.confirmed
+        and ready_for_pickup(db, order)
+    ):
+        order.collected = now()
+    elif task == "approve" and not order.approved:
         order.approved = True
     elif task == "confirm-payment" and not order.confirmed:
         from app.payments.ledger import confirm

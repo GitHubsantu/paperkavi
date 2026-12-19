@@ -43,3 +43,9 @@ Verified Phase 5 remote main at d9f3a0b3466ad4b509d1222ae051564e086eab00. Ubuntu
 ## 6 · Edge and offline behavior · 2026-12-19
 
 Implemented customer-only authenticated origin, Worker, tunnel configuration and runbook. npm run edge:test passed 5 checks including workerd streaming, failure and recovery. npm run edge:check completed dry run. npm audit found no vulnerabilities. Ruff and both mypy targets passed. python -m pytest -q passed 71 tests with one Starlette HTTPX TestClient deprecation warning. Inspected 360 px offline rendering and verified same-URL retry in Chromium. No real domain, tunnel service or deployment tested. D1 omitted.
+
+Hosted Windows and Ubuntu passed for Phase 5 on run 50506193840 and Phase 6 on run 50506984320. Verified Phase 6 remote main at 4a377604edf9dced1fa4abb98fe35c11b6053e98.
+
+## 7 · Counter operations · 2026-12-19
+
+Revision 0006 adds staff roles, grant removal, revocation and audit, working reports, CSV totals, manual inventory, expenses, other cash sales, dispatch pause, pickup, private notes and order search. Added partial English/Hindi/Bengali support and opt-in visible-page status updates. Verified npm run css, 5 Worker tests, Ruff lint and format, both mypy targets and python -m pytest -q (76 passed with the same TestClient warning). Inspected 375 px reporting, checked labels, keyboard focus, watch toggle, bilingual text, role restrictions, refund accounting, pickup and stock limits. Human review, additional order lifecycle controls and external integrations remain open in KNOWN_ISSUES.md. Next harden local operations and test restore and installation.

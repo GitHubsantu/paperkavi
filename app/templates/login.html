@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Owner sign in{% endblock %}
+{% block title %}Shop sign in{% endblock %}
 {% block content %}
 <form class="stack" method="post" action="/login">
-  <h1>Owner sign in</h1>{% include "_csrf.html" %}
+  <h1>Shop sign in</h1>{% include "_csrf.html" %}
+  <label>Login<input name="username" value="owner" maxlength="32" autocomplete="username"></label>
   <label>Password<input required name="password" type="password" maxlength="128" autocomplete="current-password"></label>
   <button class="button">Sign in</button>
 </form>

@@ -4,7 +4,7 @@
   <p class="note">Pages {{ line.selection }} · {{ line.nup }} per side · {{ "Single-sided" if line.duplex == "single" else "Duplex, "+line.duplex+" edge" }}</p>
   <p>{{ line.sides }} side{{ 's' if line.sides != 1 }} × {{ line.copies }} {{ "copies" if line.copies != 1 else "copy" }} × {{ line.rate|money }} per side</p>
   <p class="note">{{ line.sides * line.copies }} printed side{{ "s" if line.sides * line.copies != 1 }} · {{ line.sheets }} A4 sheet{{ "s" if line.sheets != 1 }}</p>
-  {% if owner and order is defined and not record %}
+  {% if owner and "work" in allowed and order is defined and not record %}
   <img src="/admin/preview/{{ line.revision_id }}" alt="First page of file {{ loop.index }}" class="max-h-52 border border-slate-200 rounded">
   <a class="link" href="/admin/download/{{ line.revision_id }}">{{ "Download current version" if lineage[line.revision_id] or line.revision_id in office_sources else "Download original" }}</a>
   {% for parent in lineage[line.revision_id] %}

@@ -98,7 +98,12 @@ def recover(db: Session) -> None:
 
 def claim(engine: Engine, native: bool = False) -> Work | None:
     with Session(engine.execution_options(write=True), expire_on_commit=False) as db, db.begin():
+        from app.db.models import Shop
+
         recover(db)
+        current = db.get(Shop, 1)
+        if not current or current.paused:
+            return None
         if db.scalar(select(PrintJob.id).where(PrintJob.state.in_(["preparing", "dispatching"]))):
             return None
         job = db.scalar(

@@ -1,6 +1,10 @@
 # Changes
 
-## Unreleased · Phase 6
+## Unreleased · Phase 7
+
+Added restricted staff logins, pickup, team audit, counter entries, stock, reporting and CSV summaries, partial translations and in-page order notifications. Requires revision 0006.
+
+## Phase 6
 
 Added isolated tunnel origin, streaming Worker and offline responses. No deployment.
 

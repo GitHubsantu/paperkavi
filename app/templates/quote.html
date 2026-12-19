@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Review your order{% endblock %}
+{% block title %}{{ tr('Review your order') }}{% endblock %}
 {% block content %}
 <section class="stack">
-  <h1>Review your order</h1>
+  <h1>{{ tr('Review your order') }}</h1>
   <p>Price valid for 10 minutes while shop rates stay the same.</p>
   {% include "_lines.html" %}
   <form class="grid gap-3" action="/orders" method="post">
     {% include "_csrf.html" %}
     <input type="hidden" name="quote" value="{{ quote.id }}">
-    <fieldset><legend class="font-bold">Pay at the counter</legend>
-      <label><input type="radio" name="method" value="cash" checked>Cash</label>
+    <fieldset><legend class="font-bold">{{ tr('Pay at the counter') }}</legend>
+      <label><input type="radio" name="method" value="cash" checked>{{ tr('Cash') }}</label>
       {% if shop.upi %}<label><input type="radio" name="method" value="upi">UPI at the shop</label>{% endif %}
     </fieldset>
-    <button class="button">Confirm order · {{ quote.total|money }}</button>
+    <button class="button">{{ tr('Confirm order') }} · {{ quote.total|money }}</button>
     <a class="link" href="{{ cart }}">Back to files</a>
   </form>
 </section>

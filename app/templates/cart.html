@@ -9,7 +9,7 @@
   <div><p class="eyebrow">{{ shop.name }}</p><h1>{{ "Walk-in order" if owner else "Print documents" }}</h1></div>
   <form class="card bg-paper" method="post" enctype="multipart/form-data" action="/uploads" x-data="uploadForm" x-on:submit="start" x-on:pageshow.window="reset">
     {% include "_csrf.html" %}
-    <label>Choose files<input type="file" name="file" accept=".pdf,.jpeg,.jpg,.png,.webp{% if office %},.docx,.pptx,.xlsx{% endif %}" required multiple></label>
+    <label>{{ tr('Choose files') }}<input type="file" name="file" accept=".pdf,.jpeg,.jpg,.png,.webp{% if office %},.docx,.pptx,.xlsx{% endif %}" required multiple></label>
     <p class="note">PDF up to 200 pages without passwords or interactive forms. Still JPEG, PNG or WebP up to 24 megapixels. 50 MB per file, 10 files and 100 MB total.</p>
     {% if office %}<p class="note">Simple DOCX, PPTX and XLSX files are converted to PDF. Check fonts, breaks and sheet scaling in the editor. Ask the operator to review spreadsheets.</p>{% endif %}
     <p class="note">Use test files only. Submitted files stay on the shop PC until manually removed.</p>
@@ -20,28 +20,28 @@
     <form class="grid gap-3" method="post" enctype="multipart/form-data" action="/uploads">
       {% include "_csrf.html" %}
       <label>Capture a page<input type="file" name="file" accept="image/jpeg,image/png,image/webp" capture="environment" required></label>
-      <p class="note">Use Preview and edit after capture to adjust the image. Camera access depends on your browser.</p>
+      <p class="note">Use {{ tr('Preview and edit') }} after capture to adjust the image. Camera access depends on your browser.</p>
       <button class="button">Add captured page</button>
     </form>
   </details>
   {% if items %}
   <h2>A4 · Fit to page</h2>
-  <p class="note">First-page previews. Choose pages and layout for each file. Copies start on fresh sheets.</p>
+  <p class="note">First-page previews. Choose pages and layout for each file. {{ tr('Copies') }} start on fresh sheets.</p>
   {% for item in items %}
   <article class="card">
     <div class="flex gap-4 items-center">
       <img class="w-24 h-28 object-contain border border-slate-200 rounded" src="/preview/{{ item.id }}" alt="File {{ loop.index }} first page">
       <div><h2>File {{ loop.index }} · {{ item.kind|upper }}</h2>
       <p>{{ item.pages }} page{{ 's' if item.pages != 1 }} · {{ item.width }} × {{ item.height }} {{ 'pt' if item.kind=='pdf' else 'px' }}</p>
-      <a class="link" href="/edit/{{ item.id }}">Preview and edit</a>
+      <a class="link" href="/edit/{{ item.id }}">{{ tr('Preview and edit') }}</a>
       <form method="post" action="/remove">{% include "_csrf.html" %}
-      <button name="revision" value="{{ item.id }}" class="link">Remove</button></form></div>
+      <button name="revision" value="{{ item.id }}" class="link">{{ tr('Remove') }}</button></form></div>
     </div>
     <div class="pair">
-      <label>Print mode<select form="price" name="service_{{ item.id }}">
+      <label>{{ tr('Print mode') }}<select form="price" name="service_{{ item.id }}">
       {% for key,service in rates.items() %}<option value="{{ key }}">{{ labels[key] }} · {{ service.rate|money }}/side</option>{% endfor %}
       </select></label>
-      <label>Copies<input form="price" required name="copies_{{ item.id }}" type="number" min="1" max="100" value="1"></label>
+      <label>{{ tr('Copies') }}<input form="price" required name="copies_{{ item.id }}" type="number" min="1" max="100" value="1"></label>
     </div>
     <label>Pages<input form="price" name="range_{{ item.id }}" value="all" maxlength="800" aria-describedby="range-{{ item.id }}"></label>
     <p class="note" id="range-{{ item.id }}">Use all, odd, even or a range such as 1-3,5.</p>
@@ -51,7 +51,7 @@
     </div>
   </article>
   {% endfor %}
-  <form id="price" action="/quote" method="post">{% include "_csrf.html" %}<button class="button w-full">Review price</button></form>
+  <form id="price" action="/quote" method="post">{% include "_csrf.html" %}<button class="button w-full">{{ tr('Review price') }}</button></form>
   {% endif %}
 </section>
 {% endblock %}
