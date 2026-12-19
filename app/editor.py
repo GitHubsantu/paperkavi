@@ -2,6 +2,8 @@ import importlib.util
 import json
 import shutil
 from collections.abc import AsyncIterator, Callable
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
@@ -14,6 +16,7 @@ from starlette.datastructures import FormData
 from app.core.config import Settings
 from app.portal import fields, go
 from app.processing.edit import Edit
+from app.processing.photo import Photo, layout
 from app.services import editing, orders, shop, storage
 from app.services.shop import Problem
 
@@ -28,6 +31,79 @@ def mount_editor(
     posted: Callable[[Request], AsyncIterator[FormData]],
 ) -> None:
     Form = Annotated[FormData, Depends(posted)]
+
+    def studio_form(request: Request, key: str, data: dict[str, str] | None = None) -> Response:
+        with Session(engine) as db:
+            shop.require(db, holder(request), owner)
+            item = editing.current(db, holder(request), key)
+            if item.kind == "pdf":
+                raise Problem()
+            db.expunge(item)
+        task = data.pop("task", "check") if data else "check"
+        try:
+            spec = Photo.model_validate(data or {})
+        except ValidationError as exc:
+            raise Problem("Check photo size, sheet dimensions, count and DPI.", 422) from exc
+        warning = ""
+        sheet = None
+        try:
+            sheet = layout(spec)
+            if spec.guides and (spec.margin == 0 or spec.gap == 0):
+                raise ValueError("Add spacing and margins to draw the guides.")
+            if task == "render":
+                result = editing.apply(
+                    engine, settings, holder(request), owner, key, Edit(action="photo", studio=spec)
+                )
+                return go("/edit/" + result)
+            if task == "detect":
+                if not storage.SLOT.acquire(timeout=10):
+                    raise Problem("Photo processing is busy. Please retry.", 429)
+                try:
+                    with TemporaryDirectory(dir=settings.data_dir) as tmp:
+                        editing.run(
+                            Path(tmp),
+                            {
+                                "paths": [str(storage.media(settings, key, True))],
+                                "detect": spec.model_dump(mode="json"),
+                            },
+                        )
+                        info = json.loads((Path(tmp) / "result").read_text(encoding="utf8"))
+                        if "warning" in info:
+                            warning = info["warning"]
+                        else:
+                            spec = Photo.model_validate(info)
+                            warning = (
+                                "Suggested framing applied. Check the blue box before rendering."
+                            )
+                except Problem:
+                    warning = "Detection unavailable. Use manual framing."
+                finally:
+                    storage.SLOT.release()
+            if not warning:
+                from app.processing.photo import crop_box
+
+                left, top, right, bottom = crop_box((item.width, item.height), spec)
+                if right - left < sheet.pixels[0] or bottom - top < sheet.pixels[1]:
+                    warning = "The crop has fewer pixels than the requested resolution. A larger source may print more clearly."
+        except ValueError as exc:
+            warning = str(exc)
+        return view(
+            request,
+            "studio",
+            item=item,
+            spec=spec,
+            layout=sheet,
+            warning=warning,
+            scan=importlib.util.find_spec("cv2") is not None,
+        )
+
+    @app.get("/studio/{key}")
+    def studio(request: Request, key: str) -> Response:
+        return studio_form(request, key)
+
+    @app.post("/studio/{key}")
+    def studio_action(request: Request, key: str, form: Form) -> Response:
+        return studio_form(request, key, fields(form))
 
     @app.get("/edit/{key}")
     def editor(request: Request, key: str, number: int = 1) -> Response:

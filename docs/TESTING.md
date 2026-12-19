@@ -21,3 +21,5 @@ CI targets Windows and Linux and audits dependencies. Phase 1 uses synthetic PDF
 On Windows build the native agent before pytest per PRINTING.md. The pipe test skips without a Windows build. dotnet format whitespace printer-agent/src/PaperKavi.Agent.csproj --verify-no-changes checks the adapter. Repeat for printer-agent/tests/Agent.Tests.csproj. No tests dispatch a genuine job. Range and fake lifecycle coverage lives in tests/unit/test_print_plan.py and tests/integration/test_queue.py.
 
 For scanner coverage run uv sync --locked --extra scan and uv run --extra scan pytest -q. Check a synthetic skewed quadrilateral, manual corners, ID dimensions, preserved PDF sources, invalid archive cases and optional tool absence. The Office argument test mocks process output. Follow EDITING.md for separate executable qualification.
+
+tests/unit/test_photo.py validates decimal units, grid bounds, synthetic face placement, low-confidence fallback, GrabCut and PDF geometry rendered at 254 DPI. The mobile browser checks a three-photo PDF and undo. Physical print and portrait accuracy remain external checks. Install the scan extra before full mypy checks.

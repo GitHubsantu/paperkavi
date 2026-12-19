@@ -21,3 +21,5 @@ Local JavaScript under app/static/js/vendor includes HTMX 2.0.11 (0BSD), Alpine 
 The Windows adapter targets .NET 10 Windows Desktop, built with Microsoft SDK 10.0.405 and no external NuGet packages. Use a separately installed runtime. Check the Microsoft distribution terms and applicable notices before bundling any runtime or native binary.
 
 The optional scan extra uses OpenCV Python headless 4.14.0.94 (Apache-2.0 metadata with separate third-party notices) and NumPy 2.5.5 (BSD-3-Clause, 0BSD, MIT, Zlib and CC0-1.0 metadata). Review all wheel licences including media codecs before packaging. LibreOffice, Tesseract and trained language data are not distributed with this repository. Verify exact releases, notices and terms before any bundling.
+
+See AI_MODELS.md for OpenCV cascade provenance and licence obligations. They are loaded from the optional installed package only.

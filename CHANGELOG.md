@@ -1,6 +1,10 @@
 # Changes
 
-## Unreleased · Phase 3
+## Unreleased · Phase 4
+
+Added manual photo framing, generic and custom sizes, DPI controls, sheet capacity, cutting guides, exact PDF placement and optional local face, eye and background tools.
+
+## Phase 3
 
 Added private revision history, undo, page previews, document transforms, image adjustments, optional perspective scanning, A4 ID sheets and optional local Office and OCR adapters. Requires revision 0004. Real converter qualification is pending.
 

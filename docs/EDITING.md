@@ -18,3 +18,5 @@ Both integrations default off. Use a patched workstation with a low-privilege ac
 3. Compare representative page breaks, fonts and spreadsheet scaling with the authorized source. Verify malformed files, formulas, external references, active content, unavailable tools and timeouts fail safely. Inspect process cleanup after timeout. Verify no outbound traffic or macro activity before permitting use. A fresh profile does not replace OS isolation.
 
 The development machine had neither executable. Automated coverage includes synthetic native edits, missing-tool behavior, archive checks and simulated command invocation. Real OCR and Office layout tests remain open.
+
+For photos open Photo studio from an image. Choose a generic preset or custom size, adjust zoom and centre, then check the sheet capacity. Optional automatic framing requires the scan extra. The PDF becomes the current revision. Review it, download or undo. Keep adequate margins and print at actual size. This application cannot certify official photos.

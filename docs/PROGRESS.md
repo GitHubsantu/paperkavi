@@ -24,4 +24,10 @@ Hosted Phase 2 Windows and Ubuntu checks passed on run 50502614786.
 
 ## 3 · Editing · 2026-12-19
 
-Added revision-based PDF and image editing, per-page preview, optional OpenCV auto and manual perspective correction, card layouts and disabled-by-default conversion adapters. uv sync --locked --extra scan installed OpenCV and NumPy. Ruff, Windows and Linux-targeted mypy passed for 44 files. python -m pytest -q passed 59 tests on Windows with the scanner extra and agent build. Tested rapid preview changes, scan corner keyboard controls, PDF edits and undo at 360 px. Inspected rendered editor screenshots. pip-audit reported no known vulnerabilities. No real LibreOffice or Tesseract installed. Verified missing-tool paths and simulated Office invocation only. See EDITING.md for outstanding external qualification.
+Added revision-based PDF and image editing, per-page preview, optional OpenCV auto and manual perspective correction, card layouts and disabled-by-default conversion adapters. uv sync --locked --extra scan installed OpenCV and NumPy. Ruff, Windows and Linux-targeted mypy passed for 44 files. python -m pytest -q passed 59 tests on Windows with the scanner extra and agent build. Tested rapid preview changes, scan corner keyboard controls, PDF edits and undo at 360 px. Inspected rendered editor screenshots. pip-audit reported no known vulnerabilities. No real LibreOffice or Tesseract installed. Verified missing-tool paths and simulated Office invocation only. See EDITING.md for outstanding external qualification. Verified remote main at 4e1f1fa1c688a2f0d565029fc08a2d6125ed09b1.
+
+Hosted Phase 3 Windows and Ubuntu checks passed on run 50503708519.
+
+## 4 · Photo studio · 2026-12-19
+
+Added generic presets, custom metric and inch dimensions, manual framing, optional local OpenCV suggestions and background masks, sheet capacity, cut guides and exact PDF placement. Reviewed licence and file digests in AI_MODELS.md. npm run css, Ruff lint and format, mypy for Windows and Linux targets passed. python -m pytest -q passed 63 tests with the scan extra, including PDF edge measurements at 254 DPI, manual fallback, synthetic CPU checks and a mobile browser sheet workflow. Inspected 360 px studio rendering. External printer and real portrait checks remain pending.

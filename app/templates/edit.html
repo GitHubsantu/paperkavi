@@ -5,6 +5,11 @@
 <section class="stack">
   <div class="row"><h1>File editor</h1><a class="link" href="{{ cart }}">Back to order</a></div>
   <p class="note">Edits create a new version and reset your quote. Review the result before ordering.</p>
+  {% if item.kind!="pdf" %}<a class="button" href="/studio/{{ item.id }}">Open photo studio</a>{% endif %}
+  {% if operation.action=="photo" %}
+    <p class="total">{{ operation.studio.count }} photos on one sheet</p>
+    <p>Review hair, skin, background and cropping before use. Download the PDF and print at actual size. The order queue fits the sheet to A4 and may change physical dimensions.</p>
+  {% endif %}
   {% if operation.office %}<p class="total">Check fonts and page breaks against the original. Ask the operator to review spreadsheet scaling.</p>{% endif %}
   <div class="card bg-paper">
     <div class="relative mx-auto w-fit max-w-full">

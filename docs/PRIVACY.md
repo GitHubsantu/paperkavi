@@ -5,3 +5,5 @@ Local development stores uploads in documents/{random-id}/original with a JPEG p
 Proposed defaults are one hour for abandoned drafts and 24 hours after collection for documents. Protect pending work and separate business records. Include temporary files, exports, owner downloads and backup rotation in the deletion procedure. Filesystem deletion cannot guarantee physical erasure. Before launch implement retention jobs, verify authorized export and deletion, and obtain legal review of notices, consent, record retention and applicable Indian privacy and tax requirements.
 
 Edits retain original sources and intermediate versions. Undo deletes the unused child folder when possible. Draft removal includes its lineage. OCR output is returned as escaped text and not persisted by the application. OS temporary files and interrupted jobs can leave remnants requiring review.
+
+Photo suggestions use local detection only after explicit action. No identity matching or outbound transmission. Only the selected layout, crop and processing options are saved with the revision. Do not use real customer photographs during development.

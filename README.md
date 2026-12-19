@@ -24,4 +24,6 @@ Run `uv run playwright install chromium --only-shell` then `uv run pytest -q`. [
 
 Use **Preview and edit** to page through a PDF, extract, reorder, rotate, merge or compress pages, adjust a photo, or place both sides of an ID on A4. Each edit invalidates earlier quotes. Enable local scan correction with `uv sync --locked --extra scan` and run with `uv run --extra scan python -m app`. See [editing and optional converters](docs/EDITING.md).
 
+The **Photo studio** link inside the image editor creates generic photo sheets. Choose framing, dimensions, DPI, spacing and optional guides. Use **Check layout** before exporting. Print the PDF at actual size for measured output. The A4 queue fits to the driver area. See [local model limits](docs/AI_MODELS.md).
+
 See [documentation](docs/README.md), [architecture](docs/ARCHITECTURE.md), [Windows operation](docs/DEPLOYMENT.md), [planned Cloudflare setup](docs/CLOUDFLARE.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [progress](docs/PROGRESS.md). Report non-sensitive issues through GitHub and vulnerabilities [privately](SECURITY.md). No open-source licence has been granted. This is development software.

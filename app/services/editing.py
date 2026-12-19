@@ -84,6 +84,8 @@ def page(settings: Settings, item: Revision, number: int) -> bytes:
 def apply(
     engine: Engine, settings: Settings, holder: str, owner: bool, key: str, opts: Edit
 ) -> str:
+    if opts.action == "photo" and not opts.studio:
+        raise Problem("Use Photo studio to select a sheet.", 422)
     if opts.secondary and (opts.action not in ("pdf", "card") or opts.secondary == key):
         raise Problem("Select a different file for the second side or merge.", 422)
     keys = [key] + ([opts.secondary] if opts.secondary else [])
@@ -101,10 +103,10 @@ def apply(
     pending: Path | None = None
     try:
         with TemporaryDirectory(dir=settings.data_dir) as tmp:
-            params = opts.model_dump()
+            params = opts.model_dump(mode="json")
             paths = [str(storage.media(settings, k, True)) for k in keys]
             stats = json.loads(run(Path(tmp), {"paths": paths, "options": params}))
-            suffix = ".pdf" if opts.action in ("pdf", "export", "card") else ".png"
+            suffix = ".pdf" if opts.action in ("pdf", "export", "card", "photo") else ".png"
             dest = storage.folder(settings, result)
             dest.mkdir(mode=0o700)
             pending = dest

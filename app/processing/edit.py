@@ -8,13 +8,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from pypdf import PdfReader, PdfWriter
 
 from app.printing.plan import select_pages
-from app.processing import scan
+from app.processing import photo, scan
 from app.processing.inspect_media import limits
 
 
 class Edit(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    action: Literal["pdf", "image", "scan", "export", "card"]
+    action: Literal["pdf", "image", "scan", "export", "card", "photo"]
+    studio: photo.Photo | None = None
     pages: str = Field(default="all", max_length=800)
     rotate: int = Field(default=0, ge=0, le=270, multiple_of=90)
     compress: bool = False
@@ -100,6 +101,11 @@ def card_boxes(opts: Edit, count: int, dpi: int = 300) -> list[tuple[int, int, i
 
 
 def transform(sources: list[Path], opts: Edit, target: Path) -> float | None:
+    if opts.action == "photo":
+        if not opts.studio:
+            raise ValueError
+        photo.sheet_pdf(load(sources[0]), opts.studio, target)
+        return None
     if opts.action == "pdf":
         writer = PdfWriter()
         for i, path in enumerate(sources):
@@ -156,7 +162,14 @@ if __name__ == "__main__":
     request = json.load(sys.stdin)
     paths = list(map(Path, request["paths"]))
     dest = Path("result")
-    if "preview" in request:
+    if "detect" in request:
+        spec = photo.Photo.model_validate(request["detect"])
+        try:
+            suggested = photo.detect(load(paths[0]), spec)
+            dest.write_text(suggested.model_dump_json(), encoding="utf8")
+        except ValueError as exc:
+            dest.write_text(json.dumps({"warning": str(exc)}), encoding="utf8")
+    elif "preview" in request:
         preview(paths[0], request["preview"], request["kind"], dest)
     else:
         score = transform(paths, Edit.model_validate(request["options"]), dest)

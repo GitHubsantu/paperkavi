@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Photo studio{% endblock %}
+{% block content %}
+<section class="stack">
+  <div class="row"><h1>Photo studio</h1><a class="link" href="/edit/{{ item.id }}">Back to editor</a></div>
+  <p>Generic photo sizes for personal printing. Check the rules of the organization receiving your photo. These presets do not certify official acceptance.</p>
+  {% if warning %}<p class="card bg-amber-50" role="alert">{{ warning }}</p>{% endif %}
+  {% if layout %}
+    <div class="total">
+      <p>{{ spec.count }} of {{ layout.capacity }} spaces · {{ layout.size[0] }} × {{ layout.size[1] }} mm</p>
+      <p class="note">{{ layout.pixels[0] }} × {{ layout.pixels[1] }} px per photo · {{ spec.dpi }} DPI</p>
+    </div>
+  {% endif %}
+  <form class="grid gap-5" method="post">
+    {% include "_csrf.html" %}
+    <section class="card">
+      <h2>Photo size</h2>
+      <label>Preset<select name="preset">
+      {% for value,label in [('35x45','35 × 45 mm'),('25x35','25 × 35 mm'),('square','2 × 2 inches'),('custom','Custom dimensions')] %}
+        <option value="{{ value }}" {% if spec.preset==value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}</select></label>
+      <details {% if spec.preset=='custom' %}open{% endif %}><summary class="cursor-pointer">Custom photo dimensions</summary>
+        <p class="note">Select Custom dimensions above to apply these values.</p>
+        <label>Unit<select name="unit">{% for unit in ["mm","cm","in"] %}<option {% if spec.unit==unit %}selected{% endif %}>{{ unit }}</option>{% endfor %}</select></label>
+        <div class="pair">{% for key in ['width','height'] %}<label>Photo {{ key }}<input type="number" step="0.0001" min="0.01" max="300" name="{{ key }}" required value="{{ spec[key] }}"></label>{% endfor %}</div>
+      </details>
+      <div class="pair">
+        <label>Photo count<input type="number" min="1" max="100" name="count" value="{{ spec.count }}" required></label>
+        <label>Resolution (DPI)<input type="number" min="150" max="600" name="dpi" value="{{ spec.dpi }}" required></label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Framing</h2>
+      <div class="relative mx-auto max-w-full w-fit">
+        <img class="max-h-80" id="photo" src="/preview/{{ item.id }}" alt="Source photo">
+        <svg id="crop-frame" class="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect fill="none" stroke="#2457e6" stroke-width="1"/></svg>
+      </div>
+      <p class="note">The blue box shows the area to keep. The result stays within the original frame.</p>
+      {% for key,label,low,high in [('centre_x','Horizontal centre (%)',0,100),('centre_y','Vertical centre (%)',0,100),('zoom','Zoom (%)',100,400),('exposure','Brightness (%)',85,115)] %}
+        <label>{{ label }}<input type="range" step="1" name="{{ key }}" min="{{ low }}" max="{{ high }}" value="{{ spec[key]|round|int }}"></label>
+      {% endfor %}
+      {% if scan %}
+        <button class="link" name="task" value="detect">Suggest framing on this PC</button>
+        <label>Background<select name="background">{% for key,label in [('keep','Keep original'),('white','White'),('blue','Pale blue')] %}<option value="{{ key }}" {% if spec.background==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <p class="note">Background removal is optional and may miss hair or clothing. Use only where permitted. Check the PDF before printing.</p>
+      {% endif %}
+    </section>
+    <section class="card">
+      <h2>Sheet layout</h2>
+      <label>Sheet<select name="paper">{% for key,label in [('a4','A4'),('4x6','4 × 6 inches'),('custom','Custom sheet')] %}<option value="{{ key }}" {% if spec.paper==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <details {% if spec.paper=="custom" %}open{% endif %}><summary class="cursor-pointer">Custom sheet dimensions</summary>
+        <div class="pair">
+          <label>Sheet width (mm)<input name="paper_width" type="number" min="40" max="330" step="0.01" required value="{{ spec.paper_width }}"></label>
+          <label>Sheet height (mm)<input name="paper_height" type="number" min="40" max="480" step="0.01" required value="{{ spec.paper_height }}"></label>
+        </div>
+      </details>
+      <div class="pair">
+        <label>Margin (mm)<input name="margin" type="number" min="0" max="60" step="0.01" required value="{{ spec.margin }}"></label>
+        <label>Spacing (mm)<input name="gap" type="number" min="0" max="30" step="0.01" required value="{{ spec.gap }}"></label>
+      </div>
+      <label><input type="checkbox" name="guides" {% if spec.guides %}checked{% endif %}>Add cutting guides</label>
+      <p class="note">Set spacing and margins above zero for guides. Print your exported PDF at actual size. The shop queue fits every sheet to A4.</p>
+      <button class="link" name="task" value="check">Check layout</button>
+      <button class="button" name="task" value="render">Create photo sheet PDF</button>
+    </section>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script defer src="/static/js/studio.js"></script>{% endblock %}
