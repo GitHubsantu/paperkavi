@@ -25,3 +25,5 @@ The optional scan extra uses OpenCV Python headless 4.14.0.94 (Apache-2.0 metada
 See AI_MODELS.md for OpenCV cascade provenance and licence obligations. They are loaded from the optional installed package only.
 
 QR generation uses qrcode 8.3.1 (BSD-3-Clause). HTTPX is a runtime dependency for server-side sandbox verification. No provider SDK is embedded.
+
+Development tools Wrangler 4.176.0 (MIT OR Apache-2.0) and Miniflare 5.20261216.0 (MIT) are locked via npm. No tunnel binary is shipped.

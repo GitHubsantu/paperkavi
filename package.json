@@ -2,6 +2,8 @@
   "name": "paperkavi-assets",
   "private": true,
   "scripts": {
+    "edge:test": "node --test edge/worker.test.mjs",
+    "edge:check": "wrangler deploy --dry-run --config edge/wrangler.jsonc",
     "bundle": "node scripts/bundle.mjs",
     "css": "tailwindcss -i ./assets/site.css -o ./app/static/css/site.css --minify"
   },
@@ -9,6 +11,8 @@
     "@alpinejs/csp": "3.17.6",
     "@tailwindcss/cli": "^4.1.15",
     "htmx.org": "2.0.11",
-    "tailwindcss": "^4.1.15"
+    "miniflare": "5.20261216.0",
+    "tailwindcss": "^4.1.15",
+    "wrangler": "4.176.0"
   }
 }

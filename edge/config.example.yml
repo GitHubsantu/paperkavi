@@ -1,0 +1,6 @@
+tunnel: REPLACE_WITH_TUNNEL_UUID
+credentials-file: 'C:\ProgramData\PaperKaviTunnel\REPLACE_WITH_TUNNEL_UUID.json'
+ingress:
+  - hostname: origin-print.example.com
+    service: http://127.0.0.1:8002
+  - service: http_status:404

@@ -13,3 +13,5 @@ On suspected compromise stop ingress, pause dispatch, isolate the machine, prese
 Office conversion is disabled until configured. File preflight and profile settings do not establish an OS sandbox. Block network access, restrict process permissions and test on a disposable machine before enabling any converter. Treat originals, edited outputs, private preview URLs, extracted text, spool artifacts and exported copies as sensitive.
 
 Webhook handlers use provider-specific signatures and server-side reconciliation. Test transactions cannot authorize dispatch. See PAYMENTS.md for replay, uncertainty and manual confirmation procedures.
+
+The optional tunnel uses an independently configured origin with no admin router. All three listeners disable proxy headers. Protect the entire tunnel path, disable sensitive logs, rotate the shared header and test both hostnames following CLOUDFLARE.md.

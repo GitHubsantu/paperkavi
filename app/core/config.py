@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="PAPERKAVI_", frozen=True)
     data_dir: Path = Field(default_factory=default_data)
     quota_bytes: int = Field(default=2_000_000_000, ge=1)
+    public_host: str | None = None
+    tunnel_host: str | None = None
+    origin_secret: SecretStr | None = None
     sandbox: bool = False
     razor_key: SecretStr | None = None
     razor_secret: SecretStr | None = None

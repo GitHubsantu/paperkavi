@@ -32,6 +32,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
+      - run: npm run edge:test
+      - run: npm run edge:check
       - run: npm run css
       - run: npm run bundle
       - run: git diff --exit-code -- app/static/css app/static/js

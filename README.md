@@ -1,6 +1,6 @@
 # PaperKavi
 
-**Smart Print. Simple Life.** A local-first application for small print shops in India. The Windows shop PC will hold documents, orders and the print queue. The local application supports local owner setup, guest and walk-in orders, PDF and image previews, A4 page selection, duplex and N-up pricing, approval, manual cash or UPI confirmation and private tracking. Use synthetic files only. [Printing](docs/PRINTING.md) includes a persistent simulation queue and a Windows adapter awaiting physical qualification. [Payments](docs/PAYMENTS.md) include manual receipts, refunds, optional UPI QR and sandbox-only gateway adapters. No live gateway or public ingress yet.
+**Smart Print. Simple Life.** A local-first application for small print shops in India. The Windows shop PC will hold documents, orders and the print queue. The local application supports local owner setup, guest and walk-in orders, PDF and image previews, A4 page selection, duplex and N-up pricing, approval, manual cash or UPI confirmation and private tracking. Use synthetic files only. [Printing](docs/PRINTING.md) includes a persistent simulation queue and a Windows adapter awaiting physical qualification. [Payments](docs/PAYMENTS.md) include manual receipts, refunds, optional UPI QR and sandbox-only gateway adapters. The optional [Cloudflare gateway](docs/CLOUDFLARE.md) has local runtime tests. No live gateway or public deployment.
 
 ![Customer storefront](docs/screenshots/store.png) ![Quote review](docs/screenshots/review.png)
 

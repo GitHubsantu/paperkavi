@@ -24,3 +24,7 @@ printer-agent/**/bin/
 *.suo
 .idea/
 .vscode/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+*.credentials.json

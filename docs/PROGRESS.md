@@ -37,3 +37,9 @@ Hosted Phase 4 Windows and Ubuntu checks passed on run 50504379370.
 ## 5 · Payments · 2026-12-19
 
 Implemented revision 0005, manual payment receipts and refund records, optional UPI QR, disabled-by-default PayU and Razorpay test adapters, signed callbacks and owner reconciliation. Reviewed provider documentation linked in PAYMENTS. Ruff checks, formatting, mypy on Windows and Linux targets, locked Python dependency audit and python -m pytest -q passed (69 tests), including mocked provider transports, duplicates, delayed capture, crash recovery, amount mismatches and browser refund. No external checkout tested. Next run local Worker and tunnel boundary tests.
+
+Verified Phase 5 remote main at d9f3a0b3466ad4b509d1222ae051564e086eab00. Ubuntu passed on run 50506193840, Windows was still running at last check.
+
+## 6 · Edge and offline behavior · 2026-12-19
+
+Implemented customer-only authenticated origin, Worker, tunnel configuration and runbook. npm run edge:test passed 5 checks including workerd streaming, failure and recovery. npm run edge:check completed dry run. npm audit found no vulnerabilities. Ruff and both mypy targets passed. python -m pytest -q passed 71 tests with one Starlette HTTPX TestClient deprecation warning. Inspected 360 px offline rendering and verified same-URL retry in Chromium. No real domain, tunnel service or deployment tested. D1 omitted.

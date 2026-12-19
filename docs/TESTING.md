@@ -25,3 +25,5 @@ For scanner coverage run uv sync --locked --extra scan and uv run --extra scan p
 tests/unit/test_photo.py validates decimal units, grid bounds, synthetic face placement, low-confidence fallback, GrabCut and PDF geometry rendered at 254 DPI. The mobile browser checks a three-photo PDF and undo. Physical print and portrait accuracy remain external checks. Install the scan extra before full mypy checks.
 
 With a private .NET SDK, set DOTNET_ROOT to its installation directory and prepend that directory to PATH before running Python tests so spawned agents can find the runtime. Run python -m pytest tests/integration/test_payments.py for offline payment fixtures. The browser counter flow covers receipts and recorded refunds. See PAYMENTS.md for external checks.
+
+Run npm run edge:test and npm run edge:check after npm ci --ignore-scripts. Verify issuer, Host, secret, CSRF and cookie restrictions with python -m pytest tests/integration/test_origin.py. Use CLOUDFLARE.md for the deployment smoke matrix.

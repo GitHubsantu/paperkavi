@@ -1,6 +1,10 @@
 # Changes
 
-## Unreleased · Phase 5
+## Unreleased · Phase 6
+
+Added isolated tunnel origin, streaming Worker and offline responses. No deployment.
+
+## Phase 5
 
 Added payment ledger, manual refunds, printable receipts, optional QR and sandbox verification for PayU and Razorpay. Requires revision 0005.
 

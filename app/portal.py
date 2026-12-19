@@ -37,13 +37,14 @@ def mount_portal(
     owner: bool,
     head: str | None,
     templates: Jinja2Templates,
+    origin: bool,
 ) -> None:
     from app.payments import providers
     from app.payments import routes as payment_routes
 
     adapters = providers.providers(settings)
     write = engine.execution_options(write=True)
-    cookie = "pk_owner" if owner else "pk_guest"
+    cookie = "__Host-pk_guest" if origin else "pk_owner" if owner else "pk_guest"
     cart = "/admin/walk-in" if owner else "/order"
     templates.env.filters["money"] = orders.money
     attempts: deque[int] = deque()
@@ -62,7 +63,12 @@ def mount_portal(
 
     def set_cookie(response: Response, secret: str) -> Response:
         response.set_cookie(
-            cookie, secret, httponly=True, samesite="strict", max_age=28800 if owner else 3600
+            cookie,
+            secret,
+            secure=origin,
+            httponly=True,
+            samesite="strict",
+            max_age=28800 if owner else 3600,
         )
         return response
 
@@ -102,8 +108,22 @@ def mount_portal(
         nonlocal active_uploads
         hostname = "localhost" if owner else "127.0.0.1"
         host = request.headers.get("host", "")
-        if host not in {hostname, f"{hostname}:{request.scope['server'][1]}"}:
+        if origin:
+            shared = settings.origin_secret
+            if (
+                not shared
+                or request.headers.getlist("host") != [settings.tunnel_host]
+                or len(request.headers.getlist("x-pk-origin")) != 1
+                or not secrets.compare_digest(
+                    request.headers["x-pk-origin"].encode(), shared.get_secret_value().encode()
+                )
+            ):
+                return Response(status_code=403)
+            expected = "https://" + str(settings.public_host)
+        elif host not in {hostname, f"{hostname}:{request.scope['server'][1]}"}:
             return Response(status_code=400)
+        else:
+            expected = "http://" + host
         if request.method == "POST":
             if not owner and request.url.path in (
                 "/api/v1/webhooks/payu",
@@ -111,18 +131,24 @@ def mount_portal(
             ):
                 length = request.headers.get("content-length", "")
                 if (
-                    not length.isdigit()
+                    not length.isascii()
+                    or not length.isdigit()
                     or len(length) > 6
                     or int(length) > 65536
                     or "transfer-encoding" in request.headers
                 ):
                     return JSONResponse({"error": "invalid_size"}, 413)
                 return await call_next(request)
-            if request.headers.get("origin") != "http://" + request.headers.get("host", ""):
+            if request.headers.getlist("origin") != [expected]:
                 return Response(status_code=403)
             upload = request.url.path == "/uploads"
             length = request.headers.get("content-length", "")
-            if not length.isdigit() or len(length) > 10 or "transfer-encoding" in request.headers:
+            if (
+                not length.isascii()
+                or not length.isdigit()
+                or len(length) > 10
+                or "transfer-encoding" in request.headers
+            ):
                 return Response(status_code=411)
             if int(length) > (100_100_000 if upload else 16384):
                 return view(request, "error", 413, message="Request too large.")

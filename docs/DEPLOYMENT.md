@@ -6,4 +6,4 @@
 4. Run uv run python -m app owner and open http://localhost:8001/. Finish the one-time setup using setup-code.txt inside the private folder. Choose daily hours and rates in paise. Orders start paused. Uncheck the pause box to accept synthetic customer orders during hours. Keep both processes under the same account with identical configuration.
 5. In a second shell run uv run python -m app. Check http://127.0.0.1:8000/health/ready and the shop page. Stop with Ctrl+C. A ready database can belong to a closed shop.
 
-Development only. Windows startup service, least-privilege installer, rotating logs, update rollback and external ingress are pending.
+Development only. Windows startup service, least-privilege installer, rotating logs, update rollback and live deployment are pending. See [Cloudflare](CLOUDFLARE.md) for the optional private origin and Windows Tunnel service.

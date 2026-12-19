@@ -22,3 +22,5 @@ A single Python application owns domain services. Jinja templates consume server
 Guest upload → validated immutable revision → server quote → transactional order and payment state → owner approval → durable job → dispatch → operator confirms readiness and pickup. Keep payment, processing, fulfillment and printing independent. Store originals, derivatives and temporary work under generated IDs outside web roots. No public object URL.
 
 On storage failure stop writes and report unavailable. On origin failure the edge serves navigation fallback and fails APIs without replay. On uncertain spool or payment result reconcile before retry. No background consumer starts inside web startup. See [ADR 1](adr/0001-local-first.md).
+
+Public HTTPS → route-limited Worker → distinct HTTPS tunnel hostname → named Tunnel → loopback 8002 → customer app and local database. The Worker streams requests, drops spoofable credentials and supplies a private shared header. Origin authentication and browser CSRF checks are independent. See CLOUDFLARE.md.
