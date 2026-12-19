@@ -1,0 +1,33 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.14.0"
+      - run: uv sync --locked
+      - run: uv run --frozen playwright install --with-deps chromium --only-shell
+      - run: uv run --frozen ruff check app tests migrations scripts
+      - run: uv run --frozen ruff format --check app tests migrations scripts
+      - run: uv run --frozen mypy
+      - run: uv run --frozen pytest -q
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run css
+      - run: git diff --exit-code -- app/static/css
+      - run: npm audit --audit-level=high
+      - run: uv export --frozen --no-emit-project --no-hashes --output-file requirements.txt
+      - run: uvx pip-audit --no-deps --disable-pip -r requirements.txt

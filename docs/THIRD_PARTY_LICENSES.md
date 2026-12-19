@@ -1,0 +1,13 @@
+# Dependency register
+
+Exact versions and hashes are in uv.lock and package-lock.json. Initial metadata review follows. Before shipping generate a full SBOM, inspect bundled native libraries, include required notices, review updates and confirm redistribution terms. No licence is granted for PaperKavi.
+
+|Use|Components and declared terms|
+|---|---|
+|Runtime|Python 3.12 PSF, SQLite public domain, FastAPI, SQLAlchemy, Alembic, Pydantic, pydantic-settings and AnyIO MIT|
+|HTTP and views|Uvicorn, Starlette, Jinja2, MarkupSafe BSD-3-Clause, h11 MIT|
+|Time zones|tzdata Apache-2.0 with underlying IANA data|
+|Styles|Tailwind CSS and CLI MIT, check bundled platform binaries before distribution|
+|Development|pytest, mypy and Ruff MIT, HTTPX BSD-3-Clause, Playwright Apache-2.0, Pillow MIT-CMU. Chromium is test-only with separate notices|
+
+Review locked transitive packages including certifi MPL-2.0, greenlet MIT and PSF-2.0, and OS-specific dependencies. Models, PDF engines, converters and printer runtimes require separate review before use.

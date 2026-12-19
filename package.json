@@ -1,0 +1,11 @@
+{
+  "name": "paperkavi-assets",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i ./assets/site.css -o ./app/static/css/site.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.15",
+    "tailwindcss": "^4.1.15"
+  }
+}

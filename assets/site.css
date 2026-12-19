@@ -1,0 +1,18 @@
+@import "tailwindcss" source(none);
+@source "../app/templates";
+@theme {
+  --color-brand: #2457e6;
+  --color-ink: #17233c;
+  --color-paper: #f0f5ff;
+}
+@layer base {
+  body { @apply bg-white text-ink antialiased; font-family: "Segoe UI", system-ui, sans-serif; }
+  h1 { @apply text-4xl font-bold tracking-tight sm:text-5xl; }
+  :focus-visible { @apply outline-3 outline-offset-4 outline-brand; }
+}
+@layer components {
+  .wrap { @apply mx-auto w-[min(92%,68rem)]; }
+  .hero { @apply rounded-3xl bg-paper p-7 sm:p-12 lg:p-20; }
+  .eyebrow { @apply mb-4 text-xs font-bold tracking-widest uppercase text-slate-700; }
+  .button { @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 font-semibold text-white hover:bg-blue-800; }
+}
